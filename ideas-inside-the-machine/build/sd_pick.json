@@ -1,0 +1,197 @@
+{
+ "prompts": [
+  {
+   "src": 0,
+   "label": "lighthouse",
+   "text": "a watercolour painting of a lighthouse on a cliff at dawn"
+  },
+  {
+   "src": 1,
+   "label": "fox",
+   "text": "a photograph of a red fox sitting in the snow"
+  },
+  {
+   "src": 2,
+   "label": "lemons",
+   "text": "an oil painting of a bowl of lemons on a blue tablecloth"
+  },
+  {
+   "src": 3,
+   "label": "cottage",
+   "text": "a storybook illustration of a cosy cottage in a forest"
+  },
+  {
+   "src": 4,
+   "label": "balloon",
+   "text": "a hot air balloon over mountains at sunset, digital art"
+  },
+  {
+   "src": 6,
+   "label": "stained glass",
+   "text": "a stained glass window of a hummingbird"
+  }
+ ],
+ "pairs": [
+  {
+   "src": 1,
+   "a": "cat",
+   "b": "owl",
+   "ta": "a photograph of a cat",
+   "tb": "a photograph of an owl",
+   "frames": [
+    [
+     0.0,
+     "mix_1_0.png"
+    ],
+    [
+     0.1667,
+     "mix_1_1.png"
+    ],
+    [
+     0.3333,
+     "mix_1_2.png"
+    ],
+    [
+     0.5,
+     "mix_1_3.png"
+    ],
+    [
+     0.6667,
+     "mix_1_4.png"
+    ],
+    [
+     0.8333,
+     "mix_1_5.png"
+    ],
+    [
+     1.0,
+     "mix_1_6.png"
+    ]
+   ],
+   "note": "A smooth run. At 50% the face is still cat-shaped, but the eyes have gone round and dark and the fur has begun to pattern like feathers. The scribble in the corner of the later pictures is the model imitating a photographer’s credit. It learned that photographs often carry one, though what it writes does not spell anything."
+  },
+  {
+   "src": 2,
+   "a": "armchair",
+   "b": "avocado",
+   "ta": "a photograph of an armchair",
+   "tb": "a photograph of an avocado",
+   "frames": [
+    [
+     0,
+     "mix_2_0.png"
+    ],
+    [
+     0.3333,
+     "mix_2_2.png"
+    ],
+    [
+     0.5,
+     "mix_2_3.png"
+    ],
+    [
+     0.56,
+     "mixx_2_56.png"
+    ],
+    [
+     0.61,
+     "mixx_2_61.png"
+    ],
+    [
+     0.6667,
+     "mix_2_4.png"
+    ],
+    [
+     1,
+     "mix_2_6.png"
+    ]
+   ],
+   "note": "At 50% the chair turns to wicker and its seat goes round. At 56% the whole chair has curved into a rounded shell. At 61% the model lets go of the chair and makes a round fruit that is not yet an avocado."
+  },
+  {
+   "src": 3,
+   "a": "teapot",
+   "b": "snail",
+   "ta": "a photograph of a teapot",
+   "tb": "a photograph of a snail",
+   "frames": [
+    [
+     0,
+     "mix_3_0.png"
+    ],
+    [
+     0.1667,
+     "mix_3_1.png"
+    ],
+    [
+     0.3333,
+     "mix_3_2.png"
+    ],
+    [
+     0.44,
+     "mixx_3_44.png"
+    ],
+    [
+     0.5,
+     "mix_3_3.png"
+    ],
+    [
+     0.6667,
+     "mix_3_4.png"
+    ],
+    [
+     1,
+     "mix_3_6.png"
+    ]
+   ],
+   "note": "At 44% it is still a pot, but the lid has gone and the spout has thickened into something like a neck. One step later it is a shell."
+  },
+  {
+   "src": 0,
+   "a": "house",
+   "b": "mushroom",
+   "ta": "a photograph of a house",
+   "tb": "a photograph of a mushroom",
+   "frames": [
+    [
+     0,
+     "mix_0_0.png"
+    ],
+    [
+     0.3333,
+     "mix_0_2.png"
+    ],
+    [
+     0.5,
+     "mix_0_3.png"
+    ],
+    [
+     0.56,
+     "mixx_0_56.png"
+    ],
+    [
+     0.6667,
+     "mix_0_4.png"
+    ],
+    [
+     0.8333,
+     "mix_0_5.png"
+    ],
+    [
+     1,
+     "mix_0_6.png"
+    ]
+   ],
+   "note": "This pair never gives a house-shaped mushroom. Between the two the model settles on a third thing, a bare tree in the same garden. An in-between address does not always land on a tidy hybrid."
+  }
+ ],
+ "stops": [
+  0,
+  1,
+  2,
+  4,
+  6,
+  8,
+  11
+ ]
+}
