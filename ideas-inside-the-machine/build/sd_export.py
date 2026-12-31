@@ -1,11 +1,11 @@
 # Turn the recorded Stable Diffusion runs into the files exhibit 5B loads: one strip of in-between frames per run,
 # the finished picture, a thumbnail, the blend pictures, and a small manifest.
 import sys, os, json, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from sdlib import *
 from PIL import Image
-OUT='/home/user/ai-ideas-demo/build/data/sd_out/'; SITE='/home/user/ai-ideas-demo/site/'
-cfg=json.load(open('/home/user/ai-ideas-demo/build/sd_pick.json'))      # which requests and pairs go on the page, with their short labels
+OUT='data/sd_out/'; SITE='../full/'
+cfg=json.load(open('sd_pick.json'))      # which requests and pairs go on the page, with their short labels
 threads=int(sys.argv[1]) if len(sys.argv)>1 else 4
 only=sys.argv[2] if len(sys.argv)>2 else None                           # e.g. "0_1" to do a single run
 os.makedirs(SITE+'sd',exist_ok=True); pipe=None

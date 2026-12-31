@@ -1,7 +1,7 @@
 # Put the one-phrase pictures on the page: six versions of one request, same static (seed 1), same settings as the rest of 5B.
 import json, os
 from PIL import Image
-OUT='/home/user/ai-ideas-demo/build/data/sd_out/'; SITE='/home/user/ai-ideas-demo/site/'
+OUT='data/sd_out/'; SITE='../full/'
 BASE='a photograph of a wooden cabin by a lake'
 V=[('at noon','The starting point. Flat midday light, a cabin over the water, a tall pine in the middle and a branch across the top-left corner. Most of that layout carries over to the others, because they share the same static.'),
    ('at sunset','The sky has gone pink, and the lake has gone pink with it. The pine and the cabin have turned to silhouettes, as they would with the light behind them.'),

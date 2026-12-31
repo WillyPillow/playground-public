@@ -1,10 +1,10 @@
 # Does editing the board inside Othello-GPT change the moves it predicts? Flip one disc's colour in the model's
 # activations (along the probe's mine-vs-theirs direction) and compare its predictions with the rules applied to the edited board.
 import sys, time, random, torch, numpy as np
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from othlib import *
 torch.set_num_threads(4)
-m=OthelloGPT(); P=torch.load('/home/user/ai-ideas-demo/build/data/oth_probes.pt')
+m=OthelloGPT(); P=torch.load('data/oth_probes.pt')
 def make_edit(ts,sqs,layers,alpha):
     """ts, sqs: per-row position and square. layers: block indices (0..7) after which to edit."""
     rows=torch.arange(len(ts)); ts=torch.as_tensor(ts); sqs=torch.as_tensor(sqs)

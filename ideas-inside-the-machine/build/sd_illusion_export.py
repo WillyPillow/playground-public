@@ -4,7 +4,7 @@
 #   python3 -I sd_illusion_export.py
 import json
 from PIL import Image
-SRC='/home/user/ai-ideas-demo/build/data/di/rearrangeFlipIllusion.png'; SITE='/home/user/ai-ideas-demo/site/'
+SRC='data/di/rearrangeFlipIllusion.png'; SITE='../full/'
 ITEMS=[((43,259,469,685),'an elephant','a dog','The trunk of one is the muzzle of the other. The elephant\u2019s legs become the dog\u2019s floppy ears.'),
        ((533,259,959,685),'a penguin','a giraffe','The penguin\u2019s white front is the giraffe\u2019s long face. Its flippers become the giraffe\u2019s ears.'),
        ((1023,260,1446,684),'a rabbit','a duck','One of the rabbit\u2019s ears is the duck\u2019s bill. The other is its neck.')]

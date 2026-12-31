@@ -30,5 +30,5 @@ for d in DON:
         pr.append(a);pd.append(b);top.append(c)
         print(d,'pos',pos,repr(tok.decode(rids[pos])),'pDon:',' '.join(f'{v:.2f}' for v in b),flush=True)
     out['patch']['donors'].append(dict(word=d,prompt=T.format(d),tokens=toks(dids),answer=clean(tok.decode(da)),baseline=round(dP[da].item(),4),pRec=pr,pDon=pd,top=top))
-json.dump(out,open('../site/lens.json','w'),separators=(',',':'))
-print('bytes',os.path.getsize('../site/lens.json'))
+json.dump(out,open('../full/lens.json','w'),separators=(',',':'))
+print('bytes',os.path.getsize('../full/lens.json'))

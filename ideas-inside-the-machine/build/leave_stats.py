@@ -1,8 +1,8 @@
-# Exhibit 5F, second part: measure the leave-some-out models trained by leave_names.py and write site/leave.json.
+# Exhibit 5F, second part: measure the leave-some-out models trained by leave_names.py and write full/leave.json.
 # Each variant is stored as its difference from the 5D model in half precision, and every number below is measured on
 # the 5D model plus that rounded difference, which is exactly what the browser rebuilds.
 #   python3 -I leave_stats.py        (run from the build folder)
-import sys; sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+import sys; sys.path.insert(0,'.')
 import json, base64, math, os, itertools, numpy as np, torch, torch.nn.functional as F
 from train_names import NM, A as ALPHA, enc, nll
 from twin_names import D
@@ -64,4 +64,4 @@ for tag in TAGS:
     if tag in LIVE: live[tag]=dict(w=packed,check=float(logps(net,['eleanor'])[0]),own=float(logps(net,[order[0]])[0]))
 out=dict(runs=runs,live=live,liveOrder=list(LIVE),checkName='eleanor',checkBase=float(logps(base,['eleanor'])[0]),order5=order[:5],shufSeed=777,nTrain=len(sp['train']),
   ownBase=float(logps(base,[order[0]])[0]))
-json.dump(out,open('/home/user/ai-ideas-demo/site/leave.json','w'),separators=(',',':')); print(os.path.getsize('/home/user/ai-ideas-demo/site/leave.json'))
+json.dump(out,open('../full/leave.json','w'),separators=(',',':')); print(os.path.getsize('../full/leave.json'))

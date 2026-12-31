@@ -2,7 +2,7 @@
 import torch, numpy as np
 from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
 from PIL import Image
-PATH='/home/user/ai-ideas-demo/build/data/sd14_dl'
+PATH='data/sd14_dl'
 def load(threads=4):
     torch.set_num_threads(threads)
     pipe=StableDiffusionPipeline.from_pretrained(PATH,variant='fp16',torch_dtype=torch.float32,safety_checker=None,feature_extractor=None,requires_safety_checker=False,use_safetensors=True)

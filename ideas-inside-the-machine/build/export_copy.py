@@ -1,7 +1,7 @@
-# copy.json: the copying machine's stored drawings, its measured scores, and GPT-2's recorded continuations.
+# copy.json: the 48 training drawings exhibit 5A shows as tiles (the first three of each word), and GPT-2's recorded continuations.
 import json, base64, re, numpy as np
 from build_qd import CLASSES, load
-PER_STORE=100
+PER_STORE=3
 buf=bytearray()
 for c in CLASSES:
     for dr in load(c)[:PER_STORE]:
@@ -13,10 +13,6 @@ for c in CLASSES:
         buf.append(len(st))
         for xs,ys in st:
             assert 0<len(xs)<256; buf.append(len(xs)); buf+=bytes(xs)+bytes(ys)
-nn=json.load(open('data/nn_eval.json'))['blur']
-score=[dict(label='Copying machine, 1,600 drawings kept',keeps='1.25 million numbers stored',acc=nn['acc1600']),
-       dict(label='Copying machine, all 409,600 kept',keeps='321 million numbers stored',acc=nn['accAll']),
-       dict(label='The model from exhibit 2',keeps='13,160 numbers, no drawings',acc=0.9473,model=True)]
 norm=lambda w: re.sub(r"[^a-z0-9]","",w.lower())
 def runs(out,ref,minrun=4):
     """mark words of `out` that sit in a run of >= minrun consecutive words also found consecutively in `ref`"""
@@ -43,6 +39,6 @@ for it in json.load(open('data/recite.json')):
     rec.append(dict(id=it['id'],kind=it['kind'],title=it['title'],src=it['src'],prompt=it['prompt'],out=it['out'],ref=it['ref'],
                     mark=''.join('1' if m else '0' for m in mark),copied=sum(mark),longest=longest,lead=lead))
     print(it['id'],it['kind'],'lead',lead,'longest run',longest,'words in runs>=4:',sum(mark),'of',len(out))
-out=dict(store=dict(n=len(CLASSES)*PER_STORE,per=PER_STORE,blur=True,data=base64.b64encode(bytes(buf)).decode()),score=score,recite=rec)
-json.dump(out,open('../site/copy.json','w'),separators=(',',':'))
-import os; print(os.path.getsize('../site/copy.json'))
+out=dict(store=dict(n=len(CLASSES)*PER_STORE,per=PER_STORE,data=base64.b64encode(bytes(buf)).decode()),recite=rec)
+json.dump(out,open('../full/copy.json','w'),separators=(',',':'))
+import os; print(os.path.getsize('../full/copy.json'))

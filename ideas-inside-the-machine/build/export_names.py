@@ -23,6 +23,6 @@ out=dict(H=96,E=16,nTrain=len(full),nHeld=len(held),
   dup=dict(name=dup['name'],runs=[dict(n=r['n'],p=r['p']) for r in dup['runs']]),
   check=dict(name='eleanor',logp=logp(net,'eleanor'),inTrain='eleanor' in S,inHeld='eleanor' in Hs),
   params=sum(p.numel() for p in net.parameters()))
-json.dump(out,open('../site/names.json','w'),separators=(',',':'))
-import os; print(os.path.getsize('../site/names.json'),out['params'],out['check'])
+json.dump(out,open('../full/names.json','w'),separators=(',',':'))
+import os; print(os.path.getsize('../full/names.json'),out['params'],out['check'])
 for w in ['emma','olivia','sophia','zorvenquil','claude','anthropic','xzq','maria','eleanor','jonathan']: print(w, w in S, w in Hs, np.exp(logp(net,w)))

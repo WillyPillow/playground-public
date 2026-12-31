@@ -1,9 +1,9 @@
 # Record Stable Diffusion v1.4 for exhibit 5B: every request from three different starting statics (all intermediate states kept),
 # then blends between pairs of requests. 512 x 512, 14 steps of DPM-Solver++, guidance 7.5.
 import sys, os, json, time, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from sdlib import *
-OUT='/home/user/ai-ideas-demo/build/data/sd_out/'; STEPS=14; KEEP=None; SEEDS=[1,2,3]
+OUT='data/sd_out/'; STEPS=14; KEEP=None; SEEDS=[1,2,3]
 PROMPTS=['a watercolour painting of a lighthouse on a cliff at dawn','a photograph of a red fox sitting in the snow','an oil painting of a bowl of lemons on a blue tablecloth',
  'a storybook illustration of a cosy cottage in a forest','a hot air balloon over mountains at sunset, digital art','a photograph of a sailing boat on a calm lake at sunrise','a stained glass window of a hummingbird']
 PAIRS=[('a photograph of a house','a photograph of a mushroom'),('a photograph of a cat','a photograph of an owl'),('a photograph of an armchair','a photograph of an avocado'),('a photograph of a teapot','a photograph of a snail')]

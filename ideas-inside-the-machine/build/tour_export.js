@@ -1,5 +1,7 @@
-// Records what the short tour replays, from the full version running locally (python3 -m http.server 8765 in site/).
-//   node tour_export.js      writes ../tour/data.js
+// Records what the short tour replays, from the full version running locally (python3 -m http.server 8765 in full/).
+//   node tour_export.js      writes data/tour_data.js
+// This made the first version of ../tour/data.js. That file has since had parts removed and added by steps that were not
+// saved, so this script no longer writes over it: see the README.
 // Everything here is read from the full page's own models and data. Nothing is picked: where a model rolls dice
 // (the doodles, the twins, the pull-a-name-out pairs) the first roll made by this script is the one kept.
 const { chromium } = require('playwright'); const fs = require('fs');
@@ -47,10 +49,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
       s0: run('s0').same, swap: run('swap').same, one: rng(/^s\d$/, 'same'), sw: rng(/^(swap|w\d)$/, 'same'), drop: rng(/^s\d$/, 'ownDrop'), pairs: run('s0').pairs };
     return o;
   });
-  const hero = JSON.parse(fs.readFileSync('../site/app.js', 'utf8').match(/const HERO = (\[[^\]]+\])/)[1]);
+  const hero = JSON.parse(fs.readFileSync('../full/app.js', 'utf8').match(/const HERO = (\[[^\]]+\])/)[1]);
   out.hero = hero; delete out.arith;
-  fs.writeFileSync('../tour/data.js', '/* Recorded from the full version by build/tour_export.js. Do not edit by hand. */\nconst DATA = ' + JSON.stringify(out) + ';\n');
-  console.log('bytes', fs.statSync('../tour/data.js').size);
+  fs.writeFileSync('data/tour_data.js', '/* Recorded from the full version by build/tour_export.js. Do not edit by hand. */\nconst DATA = ' + JSON.stringify(out) + ';\n');
+  console.log('bytes', fs.statSync('data/tour_data.js').size);
   console.log('cold', out.cold.map(x => x[0]).join(' '));
   console.log('vis', out.vis.top, out.vis.p, 'parts', out.vis.parts.map(x => x.u), 'shape', out.vis.shape.u, out.vis.shape.push, 'strokes', out.vis.strokes.length, out.vis.same);
   console.log('lens', out.lens.layers, out.lens.p.length, out.lens.top.filter((x, i) => i % 3 === 0).map(x => x.join(':')).join(' '));

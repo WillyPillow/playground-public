@@ -1,7 +1,7 @@
 # Record fresh random Othello games through Othello-GPT for the page: its next-move predictions, the board read out of its
 # activations after every layer, and its predictions after flipping each disc in turn inside it.
 import sys, json, base64, math, torch, numpy as np
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from oth_interv import *                      # m (model), P (probes), make_edit, Board, full_games, STOI, TOK
 NG=int(sys.argv[1]) if len(sys.argv)>1 else 6; SEED=20261218; LAYER=4; ALPHA=4.0
 G=full_games(NG,seed=SEED); B=Board(); out=[]; chk=[]
@@ -39,7 +39,7 @@ for gi,(mv,bs,pl,lg) in enumerate(G):
     out.append({'moves':mv,'read':base64.b64encode(packed.tobytes()).decode(),'flips':base64.b64encode(bytes(flips)).decode(),'log10ways':round(logways,1)})
     chk.append({'boards':bs[:59],'player':pl[:59],'legal':lg[:59],'right':right})
     print('game',gi,'flip bytes',len(flips),'1 in 10^',round(logways,1),flush=True)
-st=json.load(open('/home/user/ai-ideas-demo/build/data/oth_flip_stats.json'))
+st=json.load(open('data/oth_flip_stats.json'))
 D={'games':out,'editLayer':LAYER+1,
    'probe':[{'sq':round(float(P[L]['acc']),4),'board':round(float(P[L]['exact']),4)} for L in range(9)],
    'probeTrain':5000,'probeTest':500,
@@ -47,6 +47,6 @@ D={'games':out,'editLayer':LAYER+1,
    'flip':{'n':st['n'],'exact':st['flip']['exactEdited'],'exactNone':st['none']['exactEdited'],'exactRand':st['rand']['exactEdited'],
            'err':st['flip']['errEdited'],'errNone':st['none']['errEdited'],'errRand':st['rand']['errEdited'],'stillReal':st['rand']['exactReal']},
    'here':{'positions':npos,'top1':top1,'exact':exact},'params':int(sum(v.numel() for k,v in m.sd.items() if 'mask' not in k and 'IGNORE' not in k))}
-s=json.dumps(D,separators=(',',':')); open('/home/user/ai-ideas-demo/site/othello.json','w').write(s)
-json.dump(chk,open('/tmp/claude-0/s/943586826871/scratchpad/oth_chk.json','w'))
+s=json.dumps(D,separators=(',',':')); open('../full/othello.json','w').write(s)
+json.dump(chk,open('data/oth_chk.json','w'))
 print('othello.json',len(s),'bytes; records',tot_rec,'; here',D['here'],'; params',D['params'])

@@ -1,6 +1,6 @@
-# Rebuild site/index.html and site/app.js from the published base files plus the section-5 sources.
+# Rebuild full/index.html and full/app.js from the published base files plus the section-5 sources.
 import re, io
-B='/home/user/ai-ideas-demo/build/'; S='/home/user/ai-ideas-demo/site/'
+B='./'; S='../full/'
 html=open(B+'index.base.html',encoding='utf-8').read(); js=open(B+'app.base.js',encoding='utf-8').read()
 def rep(text,old,new,count=1):
     assert text.count(old)==count, (text.count(old), old[:70])

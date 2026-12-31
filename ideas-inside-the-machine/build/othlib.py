@@ -41,7 +41,7 @@ def full_games(n,seed=0,swap=False):
         if len(g[0])==60: out.append(g)
     return out
 class OthelloGPT:
-    def __init__(s,path='/home/user/ai-ideas-demo/build/data/othello_dl/synthetic_model.pth'):
+    def __init__(s,path='data/othello_dl/synthetic_model.pth'):
         s.sd=torch.load(path,map_location='cpu',weights_only=True); s.L=8
     @staticmethod
     def ln(x):

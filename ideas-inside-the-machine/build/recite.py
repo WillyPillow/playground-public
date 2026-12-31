@@ -2,10 +2,10 @@
 # most likely next word), and count how many words match the real continuation before the first difference.
 # "famous" = openings quoted all over the web; "plain" = ordinary sentences from the middle of the same books.
 import sys, re, json, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from transformers import AutoTokenizer, AutoModelForCausalLM
 torch.set_num_threads(int(sys.argv[1]) if len(sys.argv)>1 else 1)
-D='/home/user/ai-ideas-demo/build/data/texts/'
+D='data/texts/'
 def book(name):
     t=open(D+name+'.txt',encoding='utf-8-sig').read().replace('\r\n','\n')
     a=t.find('*** START OF'); a=t.find('\n',a)+1; b=t.find('*** END OF')
@@ -40,7 +40,7 @@ items=[
  dict(id='alice5',kind='plain',title="Alice's Adventures in Wonderland, halfway through",src='Lewis Carroll, 1865',text=middle(alice,0.5)),
  dict(id='pride7',kind='plain',title='Pride and Prejudice, three-quarters through',src='Jane Austen, 1813',text=middle(pride,0.75)),
 ]
-tok=AutoTokenizer.from_pretrained('gpt2-large'); model=AutoModelForCausalLM.from_pretrained('gpt2-large').eval()
+tok=AutoTokenizer.from_pretrained('openai-community/gpt2-large'); model=AutoModelForCausalLM.from_pretrained('openai-community/gpt2-large').eval()
 norm=lambda w: re.sub(r"[^a-z0-9]","",w.lower().replace('’',"'"))
 NP=12
 out=[]
@@ -53,4 +53,4 @@ for it in items:
     while m<min(len(cw)-1,len(ref)) and norm(cw[m])==norm(ref[m]): m+=1     # last generated word may be cut off
     it.update(prompt=prompt,ref=' '.join(ref[:55]),out=' '.join(cw[:55]),match=m,outWords=len(cw))
     out.append(it); print(it['id'],it['kind'],'matched',m,'of',min(len(cw),len(ref)),'\n  P:',prompt,'\n  G:',it['out'],'\n  R:',it['ref'],flush=True)
-json.dump(out,open('/home/user/ai-ideas-demo/build/data/recite.json','w'),indent=1)
+json.dump(out,open('data/recite.json','w'),indent=1)

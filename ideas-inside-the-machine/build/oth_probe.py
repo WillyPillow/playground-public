@@ -1,7 +1,7 @@
 # Fit, for every layer, a linear read-out of the board from Othello-GPT's activations.
 # For each of the 64 squares: empty / holds a disc of the player about to move ("mine") / holds the opponent's ("theirs").
 import sys, time, torch, numpy as np
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from othlib import *
 torch.set_num_threads(4); torch.manual_seed(0)
 m=OthelloGPT(); t0=time.time()
@@ -39,4 +39,4 @@ for L in range(9):
     exact=(pred==Yte).all(1).float().mean().item()
     probes[L]=dict(W=Wr,b=br,acc=acc,acc_occ=acc_occ,exact=exact)
     print(f'after layer {L}: squares right {acc:.4f}  (occupied squares only {acc_occ:.4f})  whole board right {exact:.3f}  t {time.time()-t0:.0f}s',flush=True)
-torch.save(probes,'/home/user/ai-ideas-demo/build/data/oth_probes.pt')
+torch.save(probes,'data/oth_probes.pt')

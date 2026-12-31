@@ -2,9 +2,9 @@
 # mode "plain": each request runs start to finish. mode "swap": the first SWAP steps use the base request (variant 0), so the
 # layout is already settled, and the remaining steps use the changed request.
 import sys, os, time, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from sdlib import *
-OUT='/home/user/ai-ideas-demo/build/data/sd_out/'
+OUT='data/sd_out/'
 SCENES=[('a photograph of a wooden cabin by a lake',['at noon','at sunset','at night','in thick fog','in deep snow','in autumn']),
         ('a photograph of a street in an old town',['at noon','at sunset','at night','in thick fog','in deep snow','in heavy rain']),
         ('a photograph of a lighthouse on a cliff',['at noon','at sunset','at night','in thick fog','in deep snow','in a storm'])]

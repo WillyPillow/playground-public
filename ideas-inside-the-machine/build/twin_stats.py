@@ -1,8 +1,8 @@
-# Exhibit 5F: measure the twins trained by twin_names.py and write site/twins.json.
+# Exhibit 5F: measure the twins trained by twin_names.py and write full/twins.json.
 # The weights are rounded to 16 bits first and every number below is measured with the rounded weights,
 # so what is reported is what the copy in the browser does.
 #   python3 -I twin_stats.py        (run from the build folder)
-import sys; sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+import sys; sys.path.insert(0,'.')
 import json, base64, math, os, numpy as np, torch, torch.nn.functional as F
 from train_names import NM, A as ALPHA, stoi, enc, nll
 from twin_names import halves, SIZES, D
@@ -55,4 +55,4 @@ for n in SIZES:
     runs.append(r); print({k:(round(v,4) if isinstance(v,float) else v) for k,v in r.items() if k!='ex'},flush=True); print('  ',r['ex'][:8],flush=True)
     if n in LIVE: live[str(n)]=dict(A=pa,B=pb,check=dict(name='eleanor',lpA=float(logps(na,['eleanor'])[0]),lpB=float(logps(nb,['eleanor'])[0])))
 out=dict(H=96,E=16,sizes=list(SIZES),live=live,runs=runs,half=len(hA),steps=sp['EP']*((13247+63)//64),checkSplit=dict(a=hA[:3],b=hB[:3],a30=hA[29],b30=hB[29]))
-json.dump(out,open('/home/user/ai-ideas-demo/site/twins.json','w'),separators=(',',':')); print(os.path.getsize('/home/user/ai-ideas-demo/site/twins.json'))
+json.dump(out,open('../full/twins.json','w'),separators=(',',':')); print(os.path.getsize('../full/twins.json'))

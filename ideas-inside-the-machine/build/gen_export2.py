@@ -30,7 +30,7 @@ with torch.no_grad(): lx,ly=n16(xin,yin,cvin,torch.tensor([11]),x)
 parity=dict(cls=11,xs=x[0,:n].tolist(),ys=y[0,:n].tolist(),xnext=int(x[0,n]),lx=[round(float(v),4) for v in lx[0,n]],ly=[round(float(v),4) for v in ly[0,n]],
             map=''.join(str(int(v)) for v in canvas_feats(x[:,:n],y[:,:n])[0,n-1]))
 if MODE=='quick':
-    old=json.load(open('../site/draw.json')); old.update(w=w,params=sum(p.numel() for p in net.parameters()),parity=parity,temp=TEMP,topP=TOPP)
+    old=json.load(open('../full/draw.json')); old.update(w=w,params=sum(p.numel() for p in net.parameters()),parity=parity,temp=TEMP,topP=TOPP)
     json.dump(old,open(sys.argv[5],'w'),separators=(',',':')); print('wrote quick',os.path.getsize(sys.argv[5])); raise SystemExit
 K=100; cls=torch.arange(16).repeat_interleave(K)
 XS,YS=sample(net,cls,TEMP,seed=11,top_p=TOPP,struct=STRUCT)

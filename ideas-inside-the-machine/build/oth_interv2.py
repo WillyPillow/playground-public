@@ -1,5 +1,5 @@
 import sys, time, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from oth_interv import *
 G,C=cases(120,seed=999)
 toks=torch.tensor([[TOK[sq] for sq in G[gi][0][:59]] for gi,_,_,_ in C]); ts=[c[1] for c in C]; sqs=[c[2] for c in C]; le=[c[3] for c in C]

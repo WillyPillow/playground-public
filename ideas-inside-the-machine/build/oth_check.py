@@ -1,5 +1,5 @@
 import sys, time, torch, numpy as np
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from othlib import *
 torch.set_num_threads(4)
 m=OthelloGPT()

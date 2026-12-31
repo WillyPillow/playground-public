@@ -1,7 +1,7 @@
 # What a flip does under the hood, measured on the same 1,494 fresh edits as oth_final.py:
 # how big the push is next to the numbers it is added to, and what the read-out says straight after it and two layers on.
 import sys, json, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from oth_interv import *
 LAYER=4; ALPHA=4.0
 G,C=cases(250,seed=4242); n=len(C); print(n,'edits',flush=True)
@@ -32,4 +32,4 @@ for name,L in (('layer5',LAYER+1),('layer6',6),('layer7',7),('layer8',8)):
     out[name]={'flipped_square_reads_flipped':round(float(tgt.float().mean()),4),'it_read_right_before':round(float(before_ok.float().mean()),4),
                'other_squares_changed_mean':round(float(oc.mean()),3),'cases_no_other_change':round(float((oc==0).float().mean()),4),
                'whole_board_matches_edited':round(float((e==want).all(1).float().mean()),4),'whole_board_matched_real_before':round(float((a==truth).all(1).float().mean()),4)}
-print(json.dumps(out,indent=1)); json.dump(out,open('/home/user/ai-ideas-demo/build/data/oth_hood.json','w'))
+print(json.dumps(out,indent=1)); json.dump(out,open('data/oth_hood.json','w'))

@@ -6,7 +6,7 @@
 #       shuf (no name out; the same start, but the list is shuffled differently)
 #       swap (no name out; in the first pass, the 1st and the 65th name in the queue trade places, and nothing else changes)
 #       w1..w4 (the same kind of swap further along the first pass: queue entries 6400*i+1 and 6400*i+65)
-import sys; sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+import sys; sys.path.insert(0,'.')
 import pickle, time, torch, torch.nn.functional as F
 from train_names import NM, enc, nll
 from twin_names import mix32, D

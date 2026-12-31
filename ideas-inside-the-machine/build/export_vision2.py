@@ -22,6 +22,6 @@ out=dict(classes=CL, arch='conv5x5(8)-pool-conv3x3(24)-pool-conv3x3(48)-globalma
          w=dict(c1w=f32(net.c1.weight),c1b=f32(net.c1.bias),c2w=f32(net.c2.weight),c2b=f32(net.c2.bias),c3w=f32(net.c3.weight),c3b=f32(net.c3.bias),fcw=f32(net.fc.weight),fcb=f32(net.fc.bias)),
          u2=packunits(units2,10), u3=packunits(units3,20), samples=S,
          check=dict(sample='bicycle',img=[round(float(v),4) for v in img.ravel()],logits=[round(float(v),4) for v in logits],g=[round(float(v),4) for v in g[0]]))
-json.dump(out,open('../site/vision.json','w'),separators=(',',':'))
-print('bytes',os.path.getsize('../site/vision.json'))
+json.dump(out,open('../full/vision.json','w'),separators=(',',':'))
+print('bytes',os.path.getsize('../full/vision.json'))
 print('check logits',[round(float(v),2) for v in logits])

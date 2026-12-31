@@ -4,9 +4,9 @@
 # canvas turned (request B). The second answer is turned back and the two are averaged. Nothing else is changed.
 #   python3 -I sd_flip.py <pair index> <seed> [size=384] [steps=20] [view=rot180] [guidance=8]
 import sys, os, time, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from sdlib import *
-OUT='/home/user/ai-ideas-demo/build/data/sd_flip/'
+OUT='data/sd_flip/'
 PAIRS=[('an oil painting of a lighthouse on a cliff','an oil painting of a sleeping cat'),
        ('an oil painting of an old sailor','an oil painting of a harbour with fishing boats'),
        ('a watercolor painting of a dog','a watercolor painting of a vase of flowers'),

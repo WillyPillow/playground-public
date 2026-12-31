@@ -3,10 +3,10 @@
 # For each list size n, twin A gets the first n names of half A and twin B the first n names of half B.
 # Every twin gets the same amount of training: as many steps as 24 passes over a full half.
 #   python3 -I twin_names.py <n> [<n> ...]        (run from the build folder)
-import sys; sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+import sys; sys.path.insert(0,'.')
 import pickle, time, torch
 from train_names import train, nll, enc
-D='/home/user/ai-ideas-demo/build/data/'
+D='data/'
 def mix32(s):
     """FNV-1a, then a final scramble; the page repeats this to rebuild the same split"""
     h=2166136261

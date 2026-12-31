@@ -95,7 +95,7 @@ out=dict(dim=300,n=len(vocab),source='GloVe 6B 300d (Wikipedia 2014 + Gigaword 5
          rulers=[{k:r[k] for k in ('id','title','neg','pos','negLabel','posLabel','items')} for r in RULERS],
          analogies=[list(a) for a in ANALOGIES])
 import os
-os.makedirs('../site',exist_ok=True)
-json.dump(out,open('../site/words.json','w'),separators=(',',':'))
-print('bytes',os.path.getsize('../site/words.json'))
+os.makedirs('../full',exist_ok=True)
+json.dump(out,open('../full/words.json','w'),separators=(',',':'))
+print('bytes',os.path.getsize('../full/words.json'))
 pickle.dump((vocab,Qn,mapd),open('data/words_built.pkl','wb'))

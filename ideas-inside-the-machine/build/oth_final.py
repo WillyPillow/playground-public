@@ -1,6 +1,6 @@
 # Final measurement of the disc-flip edit on fresh positions (not the ones used to choose the settings), with a control.
 import sys, json, torch
-sys.path.insert(0,'/home/user/ai-ideas-demo/build')
+sys.path.insert(0,'.')
 from oth_interv import *
 LAYER=4; ALPHA=4.0     # edit after block index 4 = "after layer 5"
 G,C=cases(250,seed=4242); print(len(C),'fresh edits',flush=True)
@@ -33,4 +33,4 @@ for kind in ('none','flip','rand'):
     lg=run(kind)
     res[kind]={'errEdited':round(errors(lg,le),3),'errReal':round(errors(lg,orig),3),'exactEdited':exact(lg,le),'exactReal':exact(lg,orig)}
     print(kind,res[kind],flush=True)
-json.dump(res,open('/home/user/ai-ideas-demo/build/data/oth_flip_stats.json','w'))
+json.dump(res,open('data/oth_flip_stats.json','w'))
