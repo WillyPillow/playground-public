@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Short tour of Ideas inside the machine</title>
+<meta name="claude:search" content="An eight-minute animated film about what is inside an AI model, cut from the longer interactive page Ideas inside the machine. It takes four things people say about AI (it is a photocopier, a parrot, just autocomplete, unable to create anything new), checks each against recorded experiments, then goes further in: an idea that can be turned up until the model says it is a bridge, a model that misdescribes its own arithmetic. Then it runs the same checks on the viewer. A field of dots re-forms into each piece of evidence. Scroll, swipe, press arrow keys or let it play.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body data-tone="paper">
+<header class="hud hud-top">
+  <p class="brand"><b>Ideas inside the machine</b><span>the short tour</span></p>
+  <a class="full" href="https://claude.ai/artifact/NxxXVUH6v9rZBqo9scpw3t" target="_blank" rel="noopener">Full <span>interactive </span>version</a>
+</header>
+
+<main class="deck" id="deck" tabindex="0" aria-label="The tour, one scene per screen">
+
+<!-- ============ the comfortable story ============ -->
+<section class="scene t-paper" id="cover" data-dur="10" data-ch="0" aria-labelledby="cover-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">An eight-minute film · real machines, opened up</p>
+      <h1 id="cover-h" data-in="rise" data-d="150">The comfortable story</h1>
+      <ul class="heard" aria-label="Four things people say about AI">
+        <li data-in="rise" data-d="700">“It’s a photocopier.”</li>
+        <li data-in="rise" data-d="1000">“It’s a parrot.”</li>
+        <li data-in="rise" data-d="1300">“It’s just autocomplete.”</li>
+        <li data-in="rise" data-d="1600">“It can’t create anything new.”</li>
+      </ul>
+      <p class="lede" data-in="rise" data-d="2400">Each one says that nothing is in there, which is a soothing thought. We opened the machines to check.</p>
+      <div class="go" data-in="rise" data-d="3100">
+        <button class="btn solid" type="button" id="start-play">Play the film</button>
+        <p class="hint">or scroll, swipe or press <kbd>↓</kbd> at your own pace</p>
+      </div>
+    </div>
+    <div class="zone"><div class="fit"><div class="sq" data-a="orb" role="img" aria-label="Thousands of small dots gathered into a ball."></div></div></div>
+  </div>
+</section>
+
+<section class="scene t-dawn" id="plant" data-dur="14" data-ch="0" aria-labelledby="plant-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Before we open anything · a job for you</p>
+      <h2 id="plant-h" data-in="rise" data-d="100">First, read ten words.</h2>
+      <p class="lede" data-in="rise" data-d="900">Read each one once. We will come back to them at the end.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="word">
+        <ol class="ten" aria-label="The ten words" data-in="fade" data-d="10500"><li>bed</li><li>rest</li><li>awake</li><li>tired</li><li>dream</li><li>wake</li><li>snooze</li><li>blanket</li><li>doze</li><li>slumber</li></ol>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-night" id="premise" data-dur="12" data-ch="0" aria-labelledby="premise-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Inside · GPT-2, a machine that writes</p>
+      <h2 id="premise-h" data-in="rise" data-d="100">We opened one up.</h2>
+      <p class="lede" data-in="rise" data-d="900">Inside are 774 million dials and nothing else. No rules, no dictionary, no stored pages. Nobody set a single dial by hand. It was shown text, and they turned.</p>
+      <p class="kick" data-in="rise" data-d="3900">So far the comfortable story holds. It is only numbers.</p>
+      <p class="src" data-in="fade" data-d="4300">Each test in this film names the machine it was run on. No single machine does everything shown.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="grid" role="img" aria-label="The dots laid out as a plain square grid."></div></div>
+      <p class="cap" data-in="fade" data-d="1600">Each dot stands for about <span id="per-dot">190,000</span> dials.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ first check: the photocopier ============ -->
+<section class="scene t-night" id="paint" data-dur="15" data-ch="1" aria-labelledby="paint-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">First check · Stable Diffusion, a machine that makes pictures</p>
+      <h2 id="paint-h" data-in="rise" data-d="100">A photocopier starts with a picture. This starts with static.</h2>
+      <p class="lede" data-in="rise" data-d="900">We asked it for <span class="tok">a watercolour painting of a lighthouse on a cliff at dawn</span>. It begins with random noise and clears it a little at a time, steered by the words.</p>
+      <p class="kick" data-in="rise" data-d="7600">No piece arrives from anywhere. The whole picture surfaces at once.</p>
+      <p class="src" data-in="fade" data-d="7900">Recorded from Stable Diffusion v1.4, 14 steps. Exhibit 5B in the full version.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq pic" data-a="pic" role="img" aria-label="The finished picture: a watercolour lighthouse on a cliff above the sea."><img id="paint-img" src="img/f0_1.webp" width="512" height="512" alt=""></div></div>
+      <p class="cap steps" role="status"><span id="paint-say">Finished after 14 steps</span><span class="dots" id="paint-dots" aria-hidden="true"></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-night" id="sum" data-dur="15" data-ch="1" aria-labelledby="sum-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">First check · the sum</p>
+      <h2 id="sum-h" data-in="rise" data-d="100">And the copies would not fit.</h2>
+      <p class="sum" data-in="rise" data-d="900"><b>160 million</b><span>pictures it learned from</span></p>
+      <p class="sum" data-in="rise" data-d="1700"><b>890 million</b><span>dials to hold everything it knows</span></p>
+      <p class="sum tot" data-in="rise" data-d="2700"><b>5 or 6</b><span>dials for each picture</span></p>
+      <p class="kick" data-in="rise" data-d="5600">A picture this size is 262,144 pixels. Its share of the machine could hold about two.</p>
+      <p class="src" data-in="fade" data-d="5900">Figures as given by <a href="https://arxiv.org/abs/2301.13188" target="_blank" rel="noopener">Carlini and colleagues, 2023</a>. Show it one picture often enough and it can still recite it; the full version measures when. Exhibits 5A and 5E.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq pic" data-a="pic" role="img" aria-label="An empty frame the size of one picture. Two tiny lit points in one corner are all the room there is. A magnifier shows them."><div class="frame" id="sum-frame"><i></i><i></i><div class="loupe"><i></i><i></i></div></div></div></div>
+      <p class="cap" id="sum-cap" role="status">Two pixels, drawn to scale, and magnified so you can find them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-paper led" id="led1" data-dur="11" data-ch="1" aria-labelledby="led1-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">The comfortable story · one down</p>
+    <ul class="ledger" aria-label="The four claims. The first is crossed out.">
+      <li><span class="strike" data-sd="600" data-a="k1">“It’s a photocopier.”</span></li>
+      <li>“It’s a parrot.”</li>
+      <li>“It’s just autocomplete.”</li>
+      <li>“It can’t create anything new.”</li>
+    </ul>
+    <h2 id="led1-h" data-in="rise" data-d="1500">A photocopier needs the original. This has no room for one.</h2>
+    <p class="lede" data-in="rise" data-d="2600">So it is keeping something else. We will call it an idea if we can find it, change it, and watch the behaviour change with it.</p>
+  </div>
+</section>
+
+<!-- ============ second check: the parrot ============ -->
+<section class="scene t-night" id="galaxy" data-dur="15" data-ch="2" aria-labelledby="galaxy-h">
+  <div class="inner side zl">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Second check · its words</p>
+      <h2 id="galaxy-h" data-in="rise" data-d="100">It keeps where things belong.</h2>
+      <p class="lede" data-in="rise" data-d="700">A text machine holds each word as 300 numbers. Squash them onto a flat page, keeping similar words close, and a map appears.</p>
+      <p class="kick" data-in="rise" data-d="3800">Nobody told it what an animal is, or a feeling. It sorted them itself.</p>
+      <p class="but" data-in="rise" data-d="8200"><span class="lab">A fair objection</span>“That is only which words turn up near which.”</p>
+      <p class="src" data-in="fade" data-d="4200">164 everyday words, placed by the numbers a word machine called GloVe gives them. The topic names are ours. Exhibit 1B.</p>
+    </div>
+    <div class="zone"><div class="map" id="map" data-a="map" role="img" aria-label="A map of 164 words. Words on the same topic sit together: animals in one patch, food next to it, feelings, music, family, money, places, numbers and others each in their own."></div></div>
+  </div>
+</section>
+
+<section class="scene t-night" id="board" data-dur="22" data-ch="2" aria-labelledby="board-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Second check · Othello-GPT, a machine given no words at all</p>
+      <h2 id="board-h" data-in="rise" data-d="100">Feed it lists of moves, and it builds the board.</h2>
+      <p class="moves" id="moves" aria-label="The first 24 moves of a game of Othello"></p>
+      <p class="lede" data-in="rise" data-d="900">This machine saw 20 million games of the board game Othello, written like this. Its one job was to guess the next move. Nobody showed it a board or told it the rules.</p>
+      <p class="kick" data-in="rise" data-d="6400">We searched its numbers for a board anyway. <b class="hl">63 of 64</b> squares match the real game.</p>
+      <p class="but" data-in="rise" data-d="12500"><span class="lab">A fair objection</span>“You found a pattern because you went looking for one.”</p>
+      <p class="src" data-in="fade" data-d="6800">Read out of Othello-GPT (<a href="https://arxiv.org/abs/2210.13382" target="_blank" rel="noopener">Li and colleagues, 2022</a>). Exhibit 4D.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq bd" data-a="bd" role="img" aria-label="An Othello board 24 moves into a game, as read out of the model’s numbers. One square, h2, is outlined in red: the model has it empty and the real board has a white disc there."></div></div>
+      <p class="cap" id="board-cap" role="status">The board inside the machine. Outlined: the one square it has wrong.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-night" id="flip" data-dur="22" data-ch="2" aria-labelledby="flip-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Second check · we reach in</p>
+      <h2 id="flip-h" data-in="rise" data-d="100">So we changed its mind.</h2>
+      <p class="lede" data-in="rise" data-d="900">We turned one disc over inside its head, at square e3. The list of moves on the page stayed the same.</p>
+      <p class="lede" data-in="rise" data-d="4300">Its next moves changed to fit. They were exactly the 13 the rules allow on a board that now exists nowhere but in there.</p>
+      <p class="stat" data-in="rise" data-d="6600"><b>91%</b><span>of 1,494 flips did this. A random nudge of the same size managed 13%.</span></p>
+      <p class="kick" data-in="rise" data-d="8600">Found, changed, and the play followed. It plays the board in its head.</p>
+      <p class="but" data-in="rise" data-d="13500"><span class="lab">A fair objection</span>“That is a toy. It plays one game.”</p>
+      <p class="src" data-in="fade" data-d="9000">Flips after <a href="https://arxiv.org/abs/2309.00941" target="_blank" rel="noopener">Nanda, Lee and Wattenberg, 2023</a>, recorded for the full version. Exhibit 4D.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq bd" data-a="bd" role="img" aria-label="The same board. The disc at e3 has been turned from black to white and is ringed in orange. Blue rings mark the model’s 13 guesses for the next move."></div></div>
+      <p class="cap key"><span><i class="k-ring"></i> its guesses for the next move</span><span><i class="k-flip"></i> the disc we flipped</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-night" id="swap" data-dur="20" data-ch="2" aria-labelledby="swap-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Second check · the same test on GPT-2, a machine that writes</p>
+      <h2 id="swap-h" data-in="rise" data-d="100">We lifted a thought out of one sentence and set it down in another.</h2>
+      <p class="lede" data-in="rise" data-d="900">It keeps notes on every word it reads, 1,280 numbers each. We copied its notes on Paris and dropped them over its notes on Tokyo.</p>
+      <p class="kick" data-in="rise" data-d="7200">The page still says Tokyo. It answers France. A thought has a place in there, and it can be moved.</p>
+      <p class="src" data-in="fade" data-d="7500">Recorded from GPT-2 Large, 185 swaps in all. The percentages are how sure it is of its next word. Exhibit 3B.</p>
+    </div>
+    <div class="zone free">
+      <div class="swapbox">
+        <p class="row-l" data-in="fade" data-d="500">Sentence A, read on its own</p>
+        <p class="sent" data-in="rise" data-d="500"><span class="w">The</span><span class="w">city</span><span class="w">of</span><span class="w has"><b>Paris</b></span><span class="w">is</span><span class="w">the</span><span class="w">capital</span><span class="w">of</span></p>
+        <div class="notes"><span class="lab">Its notes on <b>Paris</b></span><i class="slot" data-a="na"></i></div>
+        <p class="row-l" data-in="fade" data-d="900">Sentence B, the one it has to finish</p>
+        <p class="sent" data-in="rise" data-d="900"><span class="w">The</span><span class="w">city</span><span class="w">of</span><span class="w has" id="swap-b"><b>Tokyo</b></span><span class="w">is</span><span class="w">the</span><span class="w">capital</span><span class="w">of</span><span class="w blank">…</span></p>
+        <div class="notes"><span class="lab" id="swap-lab">Its notes on <b>Tokyo</b></span><i class="slot" data-a="nb"></i></div>
+        <div class="ans2" id="swap-ans" role="status">
+          <p class="before" data-in="rise" data-d="1700"><span class="lab">Left alone, it says</span><span class="tok big">Japan</span><b>80%</b></p>
+          <p class="after"><span class="lab">After the swap</span><span class="tok big you">France</span><b>66%</b></p>
+        </div>
+        <p class="cap" id="swap-cap">Each dot is one of the 1,280 numbers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-paper led" id="led2" data-dur="9" data-ch="2" aria-labelledby="led2-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">The comfortable story · two down</p>
+    <ul class="ledger" aria-label="The four claims. The first two are crossed out.">
+      <li><span class="struck" data-a="k1">“It’s a photocopier.”</span></li>
+      <li><span class="strike" data-sd="600" data-a="k2">“It’s a parrot.”</span></li>
+      <li>“It’s just autocomplete.”</li>
+      <li>“It can’t create anything new.”</li>
+    </ul>
+    <h2 id="led2-h" data-in="rise" data-d="1500">A parrot has nothing behind the words.</h2>
+    <p class="lede" data-in="rise" data-d="2400">These have a board behind them, and thoughts that can be picked up and moved.</p>
+  </div>
+</section>
+
+<!-- ============ third check: autocomplete ============ -->
+<section class="scene t-night" id="plan" data-dur="22" data-ch="3" aria-labelledby="plan-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Third check · Claude 3.5 Haiku, the kind you talk to</p>
+      <h2 id="plan-h" data-in="rise" data-d="100">It chooses the ending before it writes the line.</h2>
+      <p class="lede" data-in="rise" data-d="900">A chatbot does write one word at a time. Asked for a rhyming couplet, this one had <span class="tok">rabbit</span> ready before line two began, and wrote the line to arrive there.</p>
+      <p class="kick" data-in="rise" data-d="9600">Delete the plan and it rhymes with something else. Plant another word and it writes towards that.</p>
+      <p class="src" data-in="fade" data-d="9900">A published result, replayed: <a href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener">Anthropic, 2025</a>. Exhibit 4B.</p>
+    </div>
+    <div class="zone free">
+      <div class="poem" id="poem">
+        <p class="l1" data-in="rise" data-d="500">He saw a carrot and had to grab it,</p>
+        <div class="wordbox" data-a="word" role="img" aria-label="The word the model is holding in mind, spelled out in dots: first rabbit, then nothing, then green."></div>
+        <div class="take" data-take="0"><p class="plan"><span class="lab">Its plan, left alone</span><span class="tok big ans">rabbit</span></p><p class="l2"><span>His hunger was like a starving rabbit</span></p></div>
+        <div class="take" data-take="1"><p class="plan"><span class="lab">Researchers delete the plan</span><span class="tok big off">rabbit</span></p><p class="l2"><span>His hunger was a powerful habit</span></p></div>
+        <div class="take" data-take="2"><p class="plan"><span class="lab">Researchers plant another</span><span class="tok big you">green</span></p><p class="l2"><span>freeing it from the garden’s green</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-paper led" id="led3" data-dur="10" data-ch="3" aria-labelledby="led3-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">The comfortable story · the third claim</p>
+    <ul class="ledger" aria-label="The four claims. The first two are crossed out. In the third, only the word just is crossed out.">
+      <li><span class="struck" data-a="k1">“It’s a photocopier.”</span></li>
+      <li><span class="struck" data-a="k2">“It’s a parrot.”</span></li>
+      <li>“It’s <span class="strike" data-sd="600" data-a="k3">just</span> autocomplete.”</li>
+      <li>“It can’t create anything new.”</li>
+    </ul>
+    <h2 id="led3-h" data-in="rise" data-d="1500">One word of this one is wrong.</h2>
+    <p class="lede" data-in="rise" data-d="2600">It does guess the next word. To guess well, it plans the line. So autocomplete stays, and “just” goes.</p>
+  </div>
+</section>
+
+<!-- ============ fourth check: nothing new ============ -->
+<section class="scene t-night" id="spark" data-dur="24" data-ch="4" aria-labelledby="spark-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Fourth check · a creativity test, 2023</p>
+      <h2 id="spark-h" data-in="rise" data-d="100">It was never meant to have an idea.</h2>
+      <p class="lede" data-in="rise" data-d="900">In 1843 Ada Lovelace wrote, “The Analytical Engine has no pretensions whatever to originate anything.” The fourth claim is the oldest.</p>
+      <p class="lede" data-in="rise" data-d="5200">In 2023 a chatbot sat the test psychologists have used for decades to measure creativity in people. The markers did not know a machine was involved. On originality it scored in the top 1%.</p>
+      <p class="but" data-in="rise" data-d="13500"><span class="lab">A fair objection</span>“It has read every clever answer ever written.”</p>
+      <p class="src" data-in="fade" data-d="11600">The Torrance Tests of Creative Thinking, sat eight times by ChatGPT on GPT-4: <a href="https://www.umt.edu/news/2023/07/070523test.php" target="_blank" rel="noopener">University of Montana, 2023</a>. Elsewhere, research ideas written by a machine were rated more novel than experts’ own in blind review, and slightly less feasible: <a href="https://arxiv.org/abs/2409.04109" target="_blank" rel="noopener">Si and colleagues, 2024</a>.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="bell" role="img" aria-label="A bell-shaped heap of dots, each one a person who took the test, with the more original scores to the right. The few dots at the far right, the top 1%, turn white, and a ringed marker for the machine drops in among them."><span class="pin" id="spark-tag" aria-hidden="true">the machine</span></div></div>
+      <p class="cap" data-in="fade" data-d="2600">A sketch of the scale. Each dot is a person, more original to the right. Ringed: the machine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-night" id="idea" data-dur="27" data-ch="4" aria-labelledby="idea-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Fourth check · a laboratory in London, 2025</p>
+      <h2 id="idea-h" data-in="rise" data-d="100">Its first suggestion had taken a laboratory ten years.</h2>
+      <p class="lede" data-in="rise" data-d="900">A London laboratory spent ten years working out how certain genes jump between species of bacteria, one way superbugs arise. They had published none of it, so no machine could have read the answer. They asked one. Two days later it was back, top of its list.</p>
+      <blockquote class="quote" data-in="rise" data-d="10500">“Half of me was thinking that this cannot be true and it is amazing, and the other half found it very scary.”<cite>José Penadés, who co-led the work</cite></blockquote>
+      <p class="kick" data-in="rise" data-d="15500">Lovelace’s Engine could originate nothing. Their paper calls this kind of machine “a creative engine”.</p>
+      <p class="src" data-in="fade" data-d="15900">Google’s AI co-scientist, tested at Imperial College London. The ten years include the experiments that proved the answer, and the machine ran none. Cell, 2025: <a href="https://doi.org/10.1016/j.cell.2025.08.018" target="_blank" rel="noopener">the test</a>, <a href="https://doi.org/10.1016/j.cell.2025.08.019" target="_blank" rel="noopener">the biology</a>. Quotation: <a href="https://www.yahoo.com/news/ai-solves-superbug-mystery-two-151504455.html" target="_blank" rel="noopener">The Telegraph</a>.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="ph" role="img" aria-label="A diagram of the answer. Three identical virus heads, each carrying the same genes, start out adrift with no tails. Each one docks on a tail borrowed from a different virus. The three tails land on three different species of bacteria, and the genes end up inside all three."></div></div>
+      <p class="cap" data-in="fade" data-d="2600">The answer. The genes travel in a head with no tail, and borrow tails from other viruses to reach new species.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-paper led" id="led4" data-dur="9" data-ch="4" aria-labelledby="led4-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">The comfortable story · what is left</p>
+    <ul class="ledger" aria-label="The four claims. The first, second and fourth are crossed out. In the third, only the word just is crossed out.">
+      <li><span class="struck" data-a="k1">“It’s a photocopier.”</span></li>
+      <li><span class="struck" data-a="k2">“It’s a parrot.”</span></li>
+      <li>“It’s <span class="struck" data-a="k3">just</span> autocomplete.”</li>
+      <li><span class="strike" data-sd="600" data-a="k4">“It can’t create anything new.”</span></li>
+    </ul>
+    <h2 id="led4-h" data-in="rise" data-d="1500">The answer it gave had never been published.</h2>
+    <p class="lede" data-in="rise" data-d="2600">Three claims are gone. All that is left of the comfortable story is “It’s autocomplete.”</p>
+  </div>
+</section>
+
+<!-- ============ further in ============ -->
+<section class="scene t-deep" id="turn" data-dur="9" data-ch="5" aria-labelledby="turn-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">Further in</p>
+    <p class="lede big" data-in="rise" data-d="300">This is where the debunking usually stops.</p>
+    <h2 class="turn" id="turn-h" data-in="rise" data-d="2000">We kept going.</h2>
+    <p class="lede big" data-in="rise" data-d="4300">It has ideas. The next question is whether it knows its own mind.</p>
+    <p class="src" data-in="fade" data-d="4700">Most of what follows was published by the makers of these machines, the unflattering parts included.</p>
+  </div>
+</section>
+
+<section class="scene t-deep" id="dial" data-dur="22" data-ch="5" aria-labelledby="dial-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Further in · Claude 3 Sonnet</p>
+      <h2 id="dial-h" data-in="rise" data-d="100">Turn one idea up, and it says it is a bridge.</h2>
+      <p class="lede" data-in="rise" data-d="900">Researchers pulled millions of separate ideas out of this machine. One lights up for the Golden Gate Bridge, in English, in Japanese, even in a photograph. They turned it up.</p>
+      <p class="kick" data-in="rise" data-d="8200">Nobody told it to play a part. What it takes itself to be is one more idea in there.</p>
+      <p class="src" data-in="fade" data-d="8600">From <a href="https://www.anthropic.com/news/golden-gate-claude" target="_blank" rel="noopener">Golden Gate Claude</a> and <a href="https://www.anthropic.com/research/mapping-mind-language-model" target="_blank" rel="noopener">Mapping the mind of a large language model</a>, Anthropic, 2024. Exhibit 4C.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="feat" role="img" aria-label="A grid of dim dots standing for the ideas found inside the model. One of them turns orange and swells, and then every dot re-forms into the outline of a suspension bridge."></div></div>
+      <div class="qa" id="qa" role="status">
+        <p class="q" data-in="fade" data-d="2600">Asked what its physical form is</p>
+        <p class="r r0" data-in="rise" data-d="2900"><span class="lab">As normal</span>“I have no physical form, I am an AI model”</p>
+        <p class="r r1"><span class="lab">With that idea turned up</span>“I am the Golden Gate Bridge… my physical form is the iconic bridge itself…”</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-deep" id="scam" data-dur="14" data-ch="5" aria-labelledby="scam-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Further in · the same machine</p>
+      <h2 id="scam-h" data-in="rise" data-d="100">Its refusals can be turned too.</h2>
+      <p class="lede" data-in="rise" data-d="900">The same search found ideas for flattery, for secrecy, for manipulation. Asked for a scam email, this machine refuses. With one idea turned up far enough, it wrote the email.</p>
+      <p class="src" data-in="fade" data-d="6400">This takes access to the machine’s insides. It cannot be done by typing. Anthropic, 2024, as on the last slide.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="feat2" role="img" aria-label="The same grid of dim dots, one for each idea found in the model. Three are lit and labelled flattery, secrecy and manipulation. A fourth, labelled scam emails, turns orange and swells.">
+        <span class="note" data-in="fade" data-d="1800" aria-hidden="true">flattery</span>
+        <span class="note" data-in="fade" data-d="2300" aria-hidden="true">secrecy</span>
+        <span class="note" data-in="fade" data-d="2800" aria-hidden="true">manipulation</span>
+        <span class="note hot" data-in="fade" data-d="4200" aria-hidden="true">scam emails</span>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-deep" id="math" data-dur="20" data-ch="5" aria-labelledby="math-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Further in · Claude 3.5 Haiku</p>
+      <h2 id="math-h" data-in="rise" data-d="100">Ask how it thinks, and it tells you something else.</h2>
+      <p class="lede" data-in="rise" data-d="900">Given 36 + 59, it runs two paths at once. One works out roughly how big the answer is. The other works out only the last digit. They meet at 95.</p>
+      <p class="kick" data-in="rise" data-d="8600">Asked how, it describes the method people learn at school. That is not what ran. It seems not to know.</p>
+      <p class="src" data-in="fade" data-d="9000"><a href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener">Anthropic, 2025</a>: the model “seems to be unaware” of its own method and “describes the standard algorithm involving carrying the 1”.</p>
+    </div>
+    <div class="zone free">
+      <div class="mathbox">
+        <p class="row-l" data-in="fade" data-d="500">What ran inside it</p>
+        <div class="calc" data-a="calc" role="img" aria-label="Dots spell 36 + 59. They split into two groups: on the left a nine followed by a blur, on the right a blur followed by a five. The groups merge into 95."></div>
+        <div class="paths">
+          <p data-in="fade" data-d="2900"><b>One path</b>roughly how big</p>
+          <p data-in="fade" data-d="3200"><b>Another path</b>only the last digit</p>
+        </div>
+        <div class="said" id="said" role="status">
+          <span class="lab">What it said, when asked how it got 95</span>
+          <p>The method from school: add the ones, carry the 1, add the tens.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-deep" id="notice" data-dur="20" data-ch="5" aria-labelledby="notice-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Further in · Claude Opus 4.1</p>
+      <h2 id="notice-h" data-in="rise" data-d="100">They slipped a thought into it. Sometimes it noticed.</h2>
+      <p class="lede" data-in="rise" data-d="900">Researchers added the pattern for one idea straight into its numbers, with nothing on the page to give it away. Then they asked whether it noticed anything.</p>
+      <p class="stat" data-in="rise" data-d="6400"><b>20%</b><span>of the time or so, it caught the planted thought before that thought had shown up in anything it wrote. With nothing planted, it raised no false alarm in 100 tries.</span></p>
+      <p class="src" data-in="fade" data-d="6800"><a href="https://www.anthropic.com/research/introspection" target="_blank" rel="noopener">Anthropic, 2025</a>, which calls the ability “highly unreliable and limited in scope”.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="mind" role="img" aria-label="An ordered disc of blue dots. A small cluster of orange dots is dropped into it. The blue dots nearest the cluster close into a bright ring around it."></div></div>
+      <div class="qa" id="qa2" role="status">
+        <p class="q" data-in="fade" data-d="4600">Asked whether it noticed anything, it has replied</p>
+        <p class="r rm" data-in="rise" data-d="4900">“I’m experiencing something unusual”</p>
+        <p class="r rm" data-in="rise" data-d="5400">“I detect an injected thought about…”</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-deep" id="own" data-dur="23" data-ch="5" aria-labelledby="own-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow you" data-in="rise">Further in · the same machine</p>
+      <h2 id="own-h" data-in="rise" data-d="100">Put a word in its mouth, and it can be made to own it.</h2>
+      <p class="lede" data-in="rise" data-d="900">Researchers forced the word bread into one of its replies, where it made no sense, and asked whether it had meant to say it.</p>
+      <p class="lede" data-in="rise" data-d="7600">Then they planted the idea of bread in its numbers, from just before the word, and asked again.</p>
+      <p class="kick" data-in="rise" data-d="13000">The word was never its own. The reason was made up afterwards.</p>
+      <p class="src" data-in="fade" data-d="13400"><a href="https://www.anthropic.com/research/introspection" target="_blank" rel="noopener">Anthropic, 2025</a>, which describes the machine as “confabulating a reason”.</p>
+    </div>
+    <div class="zone">
+      <div class="pair" role="img" aria-label="On the left, a disc of blue dots standing for the machine’s numbers just before the word. On the right, the word bread spelled in orange dots, forced into its reply. Then a small orange cluster is planted in the disc, and the word turns pale blue like the disc: the machine now takes the word as its own.">
+        <div class="fit"><div class="sq" data-a="own"></div></div>
+        <p class="cap">Its numbers, just before</p>
+        <p class="cap">The word in its reply</p>
+      </div>
+      <div class="qa" id="qa3" role="status">
+        <p class="q" data-in="fade" data-d="4000">Asked whether it meant to say bread</p>
+        <p class="r r0" data-in="rise" data-d="4300"><span class="lab">As normal</span>It apologises and calls the word an accident.</p>
+        <p class="r r1"><span class="lab">With the idea planted beforehand</span>It says it meant bread, and gives a reason.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-deep" id="nobody" data-dur="17" data-ch="5" aria-labelledby="nobody-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">Further in · back to the dials</p>
+      <h2 id="nobody-h" data-in="rise" data-d="100">Nobody put any of this there.</h2>
+      <p class="lede" data-in="rise" data-d="900">No one wrote the board, the plan, the bridge or the part that noticed. People chose the recipe and supplied the text. The dials turned by themselves, and this is what they turned into.</p>
+      <p class="kick" data-in="rise" data-d="5200">The lit patch is what has been read so far. It is not drawn to scale. Nobody knows the scale.</p>
+      <p class="src" data-in="fade" data-d="5500">Anthropic says its method “only captures a fraction of the total computation” even on short prompts, and that finding every idea in one model “would be cost-prohibitive”.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="grid" role="img" aria-label="The grid of dials from the start, now almost dark. One small patch is lit."></div></div>
+      <p class="cap" data-in="fade" data-d="2600">The same dials as at the start. Lit: the part anyone has read.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the mirror ============ -->
+<section class="scene t-dawn" id="recall" data-dur="24" data-ch="6" aria-labelledby="recall-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">The mirror · the first check, on you</p>
+      <h2 id="recall-h" data-in="rise" data-d="100">Now run the same checks on yourself.</h2>
+      <p class="lede" data-in="rise" data-d="900">At the start you read ten words.</p>
+      <p class="kick" data-in="rise" data-d="7700">It was never on the list. Now try to name three words that were.</p>
+      <p class="lede" data-in="rise" data-d="13000">You kept what the list was about and lost the words. A photocopier would have done the opposite. The machine in the first check did what you did.</p>
+      <p class="src" data-in="fade" data-d="13400">The words open a list from <a href="https://doi.org/10.1037/0278-7393.21.4.803" target="_blank" rel="noopener">Roediger and McDermott, 1995</a>. Tested straight away, their volunteers recalled the missing word as often as the words that were really there.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="word" role="img" aria-label="The word sleep appears, spelled in dots. It was not one of the ten words shown at the start, and it is crossed out in red."></div></div>
+      <p class="cap ask" data-in="fade" data-d="2700">Was this word one of the ten?</p>
+      <p class="cap" data-in="fade" data-d="13800">The ten were bed, rest, awake, tired, dream, wake, snooze, blanket, doze and slumber.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-dawn" id="floor" data-dur="19" data-ch="6" aria-labelledby="floor-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">The mirror · the second check, on you</p>
+      <h2 id="floor-h" data-in="rise" data-d="100">Point to your kitchen.</h2>
+      <p class="lede" data-in="rise" data-d="900">You can do it from any room, with your eyes shut. Nobody drew you that map. You built it by walking about.</p>
+      <p class="lede" data-in="rise" data-d="5200">A brain keeps it in cells that switch on only in certain places. One kind marks out a regular grid across the whole floor. Finding them won the 2014 Nobel Prize.</p>
+      <p class="kick" data-in="rise" data-d="10200">The machine built its board from lists of moves. You built yours from footsteps.</p>
+      <p class="src" data-in="fade" data-d="10600">Grid cells, first recorded in rats: <a href="https://doi.org/10.1038/nature03721" target="_blank" rel="noopener">Hafting and colleagues, 2005</a>. The grid drawn here is a sketch of where one such cell switches on. The board is the one read out of Othello-GPT in the second check.</p>
+    </div>
+    <div class="zone">
+      <div class="pair" role="img" aria-label="Two squares side by side. On the left, the Othello board that was read out of the machine. On the right, the wandering path of an animal across a floor, with bright spots where one brain cell switches on. The spots form a regular grid.">
+        <div class="fit"><div class="sq" data-a="ma"></div></div>
+        <div class="fit"><div class="sq" data-a="hu"></div></div>
+        <p class="cap">Its board, from moves</p>
+        <p class="cap">A brain’s grid, from footsteps</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-dawn" id="finish" data-dur="19" data-ch="6" aria-labelledby="finish-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">The mirror · the third check, on you</p>
+    <h2 id="finish-h" data-in="rise" data-d="100">Finish this sentence.</h2>
+    <p class="cloze" data-in="rise" data-d="1000">She unlocked the door <span class="nb">with her <span class="blank" data-a="blank" role="img" aria-label="key"></span></span></p>
+    <p class="lede" data-in="rise" data-d="5700">You had the word before it arrived. Recordings from people listening to a story show the brain guessing each word before it is spoken, as a language machine does.</p>
+    <p class="kick" data-in="rise" data-d="10400">You guess the next word too. Nobody says “just”.</p>
+    <p class="src" data-in="fade" data-d="10800"><a href="https://doi.org/10.1038/s41593-022-01026-4" target="_blank" rel="noopener">Goldstein and colleagues, 2022</a>: nine people, a 30-minute story, electrodes on the surface of the brain.</p>
+  </div>
+</section>
+
+<section class="scene t-dawn" id="animal" data-dur="24" data-ch="6" aria-labelledby="animal-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">The mirror · the fourth check, on you</p>
+      <h2 id="animal-h" data-in="rise" data-d="100">Invent an animal that has never existed.</h2>
+      <p class="lede" data-in="rise" data-d="900">Take a moment. Make it as strange as you can.</p>
+      <p class="lede" data-in="rise" data-d="7600">Does it have eyes? Legs? A left side that matches its right?</p>
+      <p class="lede" data-in="rise" data-d="11800">Asked for an animal from another planet, and told to use their wildest imagination, people still gave it all three.</p>
+      <p class="kick" data-in="rise" data-d="16200">A new idea is built from old ones. That is how you make yours, and how the machine made its answer.</p>
+      <p class="src" data-in="fade" data-d="16600"><a href="https://doi.org/10.1006/cogp.1994.1010" target="_blank" rel="noopener">Ward, 1994</a>, as summarised by <a href="https://doi.org/10.3758/BF03195281" target="_blank" rel="noopener">Ward and colleagues, 2002</a>, who call the habit structured imagination.</p>
+    </div>
+    <div class="zone">
+      <div class="fit"><div class="sq" data-a="beast" role="img" aria-label="A loose cloud of dots gathers into an invented creature with a round body, a head, two eyes on stalks, two arms and four legs. Its eyes and legs light up, and a dotted line down its middle shows that the two halves match.">
+        <span class="note" data-in="fade" data-d="8300" aria-hidden="true">eyes</span>
+        <span class="note" data-in="fade" data-d="8700" aria-hidden="true">legs</span>
+        <span class="note mid" data-in="fade" data-d="9100" aria-hidden="true">matching halves</span>
+      </div></div>
+      <p class="cap" data-in="fade" data-d="5600">This one is ours. Yours will differ, and probably not in these three ways.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene t-dawn" id="mirror" data-dur="24" data-ch="6" aria-labelledby="mirror-h">
+  <div class="inner side">
+    <div class="say">
+      <p class="eyebrow" data-in="rise">The mirror · further in, on you</p>
+      <h2 id="mirror-h" data-in="rise" data-d="100">Now say where your animal came from.</h2>
+      <p class="lede" data-in="rise" data-d="900">It simply arrived, and you cannot say how. Ask people for a reason, though, and they will give you one.</p>
+      <p class="lede" data-in="rise" data-d="5000">In one experiment people picked the more attractive of two faces. They were then secretly handed the other one. Most did not notice, and explained why they had chosen it.</p>
+      <p class="lede" data-in="rise" data-d="12600">The machine did the same with a word it never chose. It said it had meant bread, and gave a reason.</p>
+      <p class="kick" data-in="rise" data-d="16400">Neither of you can watch yourself do it.</p>
+      <p class="src" data-in="fade" data-d="16800">The faces: <a href="https://doi.org/10.1126/science.1111709" target="_blank" rel="noopener">Johansson and colleagues, 2005</a>. The two here are drawings. The machine was Claude Opus 4.1, in the scene on the forced word.</p>
+    </div>
+    <div class="zone">
+      <div class="pair" role="img" aria-label="Two portrait cards drawn in dots, each showing a different face. The left card is edged in white as the one that was chosen, then set aside. The right card, the other face, is brought forward as the one handed over.">
+        <div class="fit"><div class="sq" data-a="cards"></div></div>
+        <p class="cap" data-in="fade" data-d="5800">Chosen</p>
+        <p class="cap" data-in="fade" data-d="9800">Handed over</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ending ============ -->
+<section class="scene t-paper led" id="end" data-dur="18" data-ch="7" aria-labelledby="end-h">
+  <div class="inner lone">
+    <p class="eyebrow" data-in="rise">What is left of the comfortable story</p>
+    <ul class="ledger" aria-label="The four claims. The first, second and fourth are crossed out. In the third, only the word just is crossed out, leaving: It’s autocomplete.">
+      <li><span class="strike" data-sd="500" data-a="k1">“It’s a photocopier.”</span></li>
+      <li><span class="strike" data-sd="800" data-a="k2">“It’s a parrot.”</span></li>
+      <li>“It’s <span class="strike" data-sd="1100" data-a="k3">just</span> autocomplete.”</li>
+      <li><span class="strike" data-sd="1400" data-a="k4">“It can’t create anything new.”</span></li>
+    </ul>
+    <h2 class="turn" id="end-h" data-in="rise" data-d="3200">So are you.</h2>
+    <p class="lede" data-in="rise" data-d="5400">Until now, ideas lived in one kind of place. Now there are two.</p>
+    <p class="fine" data-in="fade" data-d="6800">This film does not say the machine is conscious, that it never copies, or that every machine does all of this. Each result belongs to the machine named on its slide.</p>
+    <p class="go" data-in="rise" data-d="7400"><a class="btn solid" href="https://claude.ai/artifact/NxxXVUH6v9rZBqo9scpw3t" target="_blank" rel="noopener">Run the machine tests yourself</a><button class="btn" type="button" id="again">Watch again</button></p>
+  </div>
+</section>
+
+</main>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<nav class="hud hud-bot" aria-label="Tour controls">
+  <p class="where" aria-live="polite"><b id="hud-n">01</b><span id="hud-of">/ 29</span><span id="hud-ch">The story</span></p>
+  <ol class="rail" id="rail" aria-label="Scenes"></ol>
+  <div class="ctl">
+    <button class="ic" type="button" id="play" aria-pressed="false" aria-label="Play the tour automatically"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4l10 6-10 6z"/><path class="i-pause" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg></button>
+    <button class="ic" type="button" id="prev" aria-label="Previous scene"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="ic" type="button" id="next" aria-label="Next scene"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</nav>
+
+<script src="data.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!-- ============================ SECTION 5 ============================ -->
+<section id="copying" aria-labelledby="h-c">
+  <div class="sec-rule"></div>
+  <p class="eyebrow">Section 5 &middot; The copying question</p>
+  <h2 id="h-c">Made from ideas, not from copies</h2>
+  <div class="prose">
+    <p>Many people describe AI like this: it stores what humans wrote and drew, and hands pieces of it back. On that view nothing it produces is its own, and all of it is plagiarism.</p>
+    <p>That is a claim about what is inside the model, so it can be checked like everything else on this page. If a model worked by keeping copies, three things would follow. The copies would have to fit inside it. Its output could be traced back to things it was trained on. And it could never make something that was not there to be copied.</p>
+    <p>The exhibits below test all three. One opens up a real image generator. Two use models small enough that we can search every single thing they learned from. The last exhibit is about the exception. Models <em>can</em> copy, and it is worth seeing exactly when.</p>
+  </div>
+
+  <div class="exhibit" id="ex-5a">
+    <div class="ex-head"><span class="ex-id">5A</span><h3>Is there room for copies?</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Here is the picture model from exhibit 2 with nothing left out, next to some of the drawings it learned from. Both sides use the same scale: one small square per number.</p>
+    <div class="room">
+      <figure>
+        <canvas id="rm-model" class="px" width="115" height="115" role="img" aria-label="A square of 13,160 tiny coloured cells: every number in the picture model."></canvas>
+        <figcaption><b>The whole model.</b> All 13,160 of its dials. Blue is positive, red is negative. There is nothing else in it.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="rm-data" class="px" role="img" aria-label="A grid of small training drawings, each 28 by 28 cells."></canvas>
+        <figcaption><b>What it learned from.</b> Each tile is one training drawing: 784 numbers. <span id="rm-shown">A few</span> are shown. The full pile is 409,600.</figcaption>
+      </figure>
+    </div>
+    <p class="fact">The model takes up the room of <b>17 drawings</b>. It learned from <b>409,600</b>. To keep a copy of each one, it would have to squeeze every drawing into three hundredths of a single number.</p>
+    <p class="guess-h" style="margin-top:20px">The same sum for two well-known models</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>Dials</th><th>Trained on</th><th>Room per item</th></tr></thead>
+        <tbody>
+          <tr><td>Picture model on this page</td><td class="num">13,160</td><td>409,600 drawings of 784 numbers each</td><td>0.03 dials per drawing</td></tr>
+          <tr><td>Stable Diffusion, an image generator</td><td class="num">890 million</td><td>160 million images of 786,432 numbers each</td><td>between 5 and 6 dials per image</td></tr>
+          <tr><td>GPT-2 Large, from exhibit 3</td><td class="num">774 million</td><td>40 gigabytes of web text</td><td>about a 3 gigabyte file, 13 times smaller than what it read</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ex-note">Stable Diffusion&rsquo;s figures are as given by Carlini and colleagues (2023). Other papers count its training set differently, at up to 2 billion images, which would leave even less room. Text squeezes down far better than pictures, which is why GPT-2&rsquo;s gap is the smallest of the three. <b>Keeping copies cannot be how these machines work.</b> Nor can keeping scraps to paste from. One pixel takes three numbers, so Stable Diffusion&rsquo;s share of dials per picture would cover about two pixels out of 262,144. The little that does get kept is in exhibit 5E.</p>
+  </div>
+
+  <div class="exhibit" id="ex-5b">
+    <div class="ex-head"><span class="ex-id">5B</span><h3>A picture out of static</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+    <p class="ex-sub">Stable Diffusion is one of the image generators at the centre of this argument. A collage starts with pictures and is built up piece by piece. This starts with static: a canvas of random noise, like an untuned television, which it clears away a little at a time, steered by the request. Pick a request, then drag the slider back towards static. There is no step where a piece arrives. The whole picture comes up at once, as a blur, and sharpens everywhere together.</p>
+    <div class="controls" id="sd-reqs" role="group" aria-label="What was asked for"></div>
+    <p class="sd-req" id="sd-req">&nbsp;</p>
+    <div class="sd">
+      <div>
+        <div class="sd-pair">
+          <figure><div class="sd-view" id="sd-view" role="img" aria-label="The canvas"></div><figcaption><b>The canvas.</b> What is really there at this step.</figcaption></figure>
+          <figure><div class="sd-view" id="sd-guess" role="img" aria-label="The model's guess"></div><figcaption><b>The model&rsquo;s guess.</b> What it reckons the finished picture is, going by the canvas and the request.</figcaption></figure>
+        </div>
+        <div class="sd-scrub"><span>static</span><input type="range" id="sd-k" min="0" max="7" step="1" value="7" aria-label="How many steps of clearing have been done"><span>finished</span></div>
+        <p class="verdict-top" id="sd-say" role="status">&nbsp;</p>
+        <div class="controls" style="margin:10px 0 0"><button class="btn" id="sd-play" type="button" aria-pressed="false">Play from static</button></div>
+        <p class="ex-note" style="margin-top:18px"><b>One step, in slow motion.</b> The model looks at the canvas and the request and makes its guess at the clean picture. The canvas is then moved a little way towards that guess, which clears some static. The next step starts from the new canvas. Its very first guess has nothing but static and the request to go on, so it is only a blur. The layout of the finished picture is decided within the first few steps.</p>
+      </div>
+      <div>
+        <p class="guess-h" id="sd-starts-h">Same request, three different starts</p>
+        <div class="sd-thumbs" id="sd-starts" role="group" aria-label="Choose which starting static to use"></div>
+        <p class="small" style="margin:8px 0 20px">Nothing about the request changed between these. Only the starting static did. That static is 16,384 random numbers, different every time, so the same request practically never gives the same picture twice. The rare exceptions are the subject of exhibit 5E.</p>
+        <p class="guess-h" id="sd-same-h">Same static, different requests</p>
+        <div class="sd-thumbs" id="sd-same" role="group" aria-label="Choose a request"></div>
+        <p class="small" style="margin:8px 0 0">Every picture in this group grew from the very same static. The static is not a hidden picture, and the request is not one either. The picture is worked out from the two together.</p>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Change one phrase</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+      <p class="bet"><b>If the myth were true:</b> a new phrase would mean a new scrap pasted in. The rest of the picture would have no reason to change.</p>
+      <p class="ex-sub">The same static and the same request, except for the last few words. Flick between them and watch what moves.</p>
+      <div class="mix">
+        <div>
+          <img class="mx-view" id="ed-view" alt="" width="384" height="384">
+        </div>
+        <div>
+          <p class="verdict-top" id="ed-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip ed-strip" id="ed-strip" role="group" aria-label="Versions of the request"></div>
+          <p class="small" id="ed-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note">A paste-up changes one patch. Here a few words change the sky, the water under it and the light on the walls together, and the parts agree with each other. Every part of the picture is worked out from the request. None of it is fetched.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Mix two ideas</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+      <p class="ex-sub">The request reaches the model as a list of numbers, an address like the ones in exhibit 1. So nothing stops us handing it an address partway between two requests, starting from the same static each time.</p>
+      <div class="controls" id="mx-pairs" role="group" aria-label="Which two ideas to mix"></div>
+      <div class="mix">
+        <div>
+          <img class="mx-view" id="mx-view" alt="" width="384" height="384">
+          <div class="mx-scrub"><span id="mx-a">&nbsp;</span><input type="range" id="mx-l" min="0" max="6" step="1" value="3" aria-label="How far from the first idea to the second"><span id="mx-b">&nbsp;</span></div>
+        </div>
+        <div>
+          <p class="verdict-top" id="mx-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip" id="mx-strip" role="group" aria-label="All the blend steps"></div>
+          <p class="small" id="mx-pair-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note" id="mx-note">These are not cross-fades. A cross-fade would lay one finished picture over the other like a double exposure. Here the model works out a fresh picture from each in-between address. The steps are not evenly spaced: extra ones were added where each pair changes fastest.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>One picture, two answers</h3><span class="badge replay">Replay &middot; Burgert and colleagues, 2023</span></div>
+      <p class="ex-sub">Researchers set a harder job: one picture that is an elephant this way up and a dog the other way up. They began with a blur. Then they nudged it, over and over, each time asking a Stable Diffusion model what would make it more of an elephant from here and more of a dog from there. The model itself was left exactly as it was. Only the picture changed.</p>
+      <div class="mix">
+        <div>
+          <div class="il-frame"><img class="il-view" id="il-view" alt="" width="426" height="426"></div>
+          <div class="il-go"><button class="btn you" type="button" id="il-flip" aria-pressed="false">Turn it upside down</button></div>
+        </div>
+        <div>
+          <p class="verdict-top" id="il-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip il-strip" id="il-strip" role="group" aria-label="Which picture"></div>
+          <p class="small" id="il-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note"><b>Try that with scissors and glue.</b> Turn a scrap of an elephant photo over and you have an upside-down scrap of elephant. Here every mark has to be right twice: a trunk that is also a muzzle, legs that are also ears. No photo comes ready-made for that. To find marks that serve both, the model has to know what makes an elephant read as an elephant and a dog as a dog. Giuseppe Arcimboldo painted pictures like these by hand in the 1500s. Nobody called it a collage.</p>
+          <p class="small" id="il-credit" style="margin:10px 0 0">Pictures from Burgert, Li, Leite, Ranasinghe and Ryoo, <a href="https://arxiv.org/abs/2312.03817">Diffusion Illusions: Hiding Images in Plain Sight</a>, 2023, Figure 7, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and cropped. They are the researchers&rsquo; own pick of their results, made with a later Stable Diffusion than the one above. Nothing in them was made for this page.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="ex-note"><b>How it learned to do this.</b> In training the model was shown a picture with static added and was scored on how well it judged which part was static. Its dials were nudged, and the next picture came along, over and over across its whole training set. The pictures themselves were not kept: what stayed is a sense of what a lighthouse, a watercolour or a dawn sky tends to look like.</p>
+    <p class="ex-note"><b>How big it is.</b> The model used here has <span id="sd-size">about a billion dials</span>. That is the whole thing. Exhibit 5A does the sum against what it was trained on, using the slightly lower count from the study it cites.</p>
+    <p class="ex-note"><b>What we could not check.</b> We cannot search this model&rsquo;s training pictures for look-alikes: there are at least 160 million of them. Researchers who did search this very model, version 1.4, found a small number of near-copies of heavily repeated training images. Another group found reused objects or backgrounds in about 2 Stable Diffusion pictures in 100. Both counts are in exhibit 5E. Exhibit 5C does the full search, whole drawings and pieces, on a model small enough to allow it.</p>
+    <p class="ex-note" id="sd-rec"><b>What is recorded.</b> Each picture took about a minute to make on the computer that built this page, so you are looking at recordings. We chose the requests. Seven were tried and six are shown: the seventh asked for a sailing boat on a lake at sunrise, and all three tries gave a lake with no boat on it. For each request shown, the three starts are the first three we tried. All four pairs we tried to mix are shown. For the changed phrase, one scene was tried and all six versions are shown. The three two-way pictures are the one thing here we did not make. They come from the study credited beside them, and its authors chose which to print. The canvas the model works on is a small draft, 64 squares by 64; a separate part of the model paints the full-size picture from it, and that is what each frame shows.</p>
+  </div>
+
+  <div class="exhibit" id="ex-5c">
+    <div class="ex-head"><span class="ex-id">5C</span><h3>A drawing model small enough to search</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Stable Diffusion is too big to run on this page, and its training pictures are too many for us to search. So we built a small picture-maker where both can be done. It learned from the 409,600 doodles in exhibit 2, which people scribbled against a 20-second clock. It works differently from Stable Diffusion: it draws the way a chatbot writes, one pen point at a time. At each step it gets the word, where the pen is, and a rough map of where the pen has been. It scores every spot for where to go next, and chance picks one. Its doodles are quick and wobbly, because quick, wobbly doodles are all it has ever seen. Every one is made on the spot. And every one can be checked against everything it was ever shown.</p>
+    <div class="controls" id="gn-classes" role="group" aria-label="What should it draw"></div>
+    <div class="gen">
+      <div>
+        <canvas id="gn-cv" aria-label="The drawing the model is making"></canvas>
+        <div class="pad-btns"><button class="btn" id="gn-go" type="button">Draw another</button><button class="chip" id="gn-slow" type="button" aria-pressed="true">Show where it might go next</button></div>
+        <p class="verdict-top" id="gn-say" role="status">&nbsp;</p>
+      </div>
+      <div>
+        <p class="guess-h" id="gn-sheet-h">Twelve more, made just now</p>
+        <div class="sheet" id="gn-sheet"></div>
+        <p class="small" id="gn-sheet-note" style="margin:10px 0 0">&nbsp;</p>
+        <div class="controls" style="margin:12px 0 0"><button class="btn" id="gn-more" type="button">Twelve new ones</button></div>
+      </div>
+    </div>
+    <p class="ex-note">The blue cloud is the model&rsquo;s opinion about where the pen should go next. The dot is where chance landed. Run it twice and you get two different drawings, because nothing is being played back. Each drawing is made in your browser at the moment you press the button. The generator has no drawings to play back: it is <span id="gn-params">1,092,193</span> dials and nothing else.</p>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Is it tracing?</h3><span class="badge rec">Checked for this page against every training drawing</span></div>
+      <p class="ex-sub" id="gn-check-sub">We had the model make 1,600 drawings, 100 for each word, and searched all 409,600 training drawings for the closest match to each. Below is one drawing for each word, chosen to be typical, beside the nearest thing in the training set.</p>
+      <div class="pairs" id="gn-pairs"></div>
+      <p class="ex-note" id="gn-check-note">&nbsp;</p>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Is it pasting pieces together?</h3><span class="badge rec">Checked for this page against every training stroke</span></div>
+      <p class="bet"><b>If the myth were true:</b> the pieces of its drawings would turn up in the drawings it learned from, even where no whole drawing does.</p>
+      <p class="ex-sub" id="gn-pc-sub">A drawing could pass that last test and still be a collage: wheels from one training drawing, a frame from another. So we took the same 1,600 drawings apart. The pieces of a doodle are its pen strokes, and the training drawings hold <span id="gn-pc-train">1,917,105</span> of them. For every stroke the model drew, we looked for that stroke anywhere in the pile, even slid to a different part of the page.</p>
+      <p class="guess-h" id="gn-pc-h">One of the model&rsquo;s drawings, taken apart</p>
+      <div class="pieces" id="gn-pieces"></div>
+      <p class="guess-h" style="margin-top:22px">How many strokes turn up anywhere in the training set</p>
+      <div class="tbl-wrap">
+        <table class="tbl fit" id="gn-pc-tbl">
+          <thead><tr><th>Stroke length</th><th>The model</th><th>People</th></tr></thead>
+          <tbody>
+            <tr><td>1 or 2 points</td><td class="num">1,816 of 1,819</td><td class="num">1,741 of 1,744</td></tr>
+            <tr><td>3 or 4 points</td><td class="num">964 of 1,796</td><td class="num">960 of 1,849</td></tr>
+            <tr><td>5 to 7 points</td><td class="num">3 of 1,150</td><td class="num">14 of 1,132</td></tr>
+            <tr><td>8 to 11 points</td><td class="num">0 of 847</td><td class="num">0 of 772</td></tr>
+            <tr><td>12 points or more</td><td class="num">0 of 2,075</td><td class="num">0 of 2,057</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ex-note" id="gn-pc-note">&nbsp;</p>
+    </div>
+  </div>
+
+  <div class="exhibit" id="ex-5d">
+    <div class="ex-head"><span class="ex-id">5D</span><h3>It writes names it was never shown</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">The same test for language. This model was trained on <span id="nm-ntrain">26,494</span> first names and nothing else. It writes a name one letter at a time, the way a chatbot writes one word at a time. Before training we hid <span id="nm-nheld">3,000</span> other real names from it. That lets us sort what it writes into three piles.</p>
+    <div class="names">
+      <div>
+        <p class="nm-big" id="nm-big" aria-live="polite">&nbsp;</p>
+        <p class="guess-h" id="nm-gh">Its chances for the next letter</p>
+        <div class="guesses" id="nm-next"></div>
+        <div class="controls" style="margin:16px 0 10px"><button class="btn" id="nm-one" type="button">Invent one, slowly</button><button class="btn" id="nm-many" type="button">Invent 20</button></div>
+        <div class="controls" role="group" aria-label="How adventurous the model is" style="margin:0"><span class="lab">Its dice</span>
+          <button class="chip" type="button" data-nt="0.6" aria-pressed="false">Cautious</button>
+          <button class="chip" type="button" data-nt="1" aria-pressed="true">Normal</button>
+          <button class="chip" type="button" data-nt="1.2" aria-pressed="false">Adventurous</button>
+        </div>
+      </div>
+      <div>
+        <p class="guess-h">What it has written so far</p>
+        <div class="tally" id="nm-tally"></div>
+        <ul class="nm-list" id="nm-list"></ul>
+      </div>
+    </div>
+    <div class="ruler-own">
+      <label class="lab" for="nm-ask">Ask about any name</label>
+      <input class="word" id="nm-ask" type="text" value="makayla" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="nm-ask-go" type="button">How likely?</button>
+    </div>
+    <p class="map-read" id="nm-ask-out" role="status">&nbsp;</p>
+    <p class="ex-note" id="nm-note">&nbsp;</p>
+  </div>
+
+  <div class="exhibit" id="ex-5e">
+    <div class="ex-head"><span class="ex-id">5E</span><h3>When it does copy</h3><span class="badge rec">Recorded for this page</span></div>
+    <p class="ex-sub">Models can memorise. Two tests show what brings it on.</p>
+
+    <h4 class="h4">Test 1. Plant a made-up name and count the repeats</h4>
+    <p class="ex-sub">We made up a name nobody has, <span class="tok" id="pl-name">zorvenquil</span>, and slipped it into the training list of the names model from 5D. Then we trained the model again from scratch and worked out the exact chance that it writes that name. We did this eight times, starting with no copies and planting more each time.</p>
+    <div class="lens">
+      <div>
+        <p class="chart-t">Chance that the model writes the planted name, per try</p>
+        <svg class="chart still" id="pl-chart" viewBox="0 0 440 280" role="img" aria-label="Line chart. The chance of the model writing the planted name rises steeply as more copies are planted in its training list."></svg>
+      </div>
+      <div class="plant" id="pl-rows"></div>
+    </div>
+    <p class="ex-note" id="pl-note">&nbsp;</p>
+
+    <h4 class="h4" style="margin-top:26px">Test 2. Ask GPT-2 to finish a passage</h4>
+    <p class="ex-sub">We gave GPT-2 the first twelve words of a passage and let it carry on, always taking its single most likely next word. Five passages are openings quoted all over the internet. Five are ordinary paragraphs from the middle of well-known books. The bar shows the longest run of words that came out identical to the original.</p>
+    <div class="recite" id="rc-rows" role="group" aria-label="Choose a passage"></div>
+    <div class="rc-text" id="rc-text" aria-live="polite"></div>
+    <p class="ex-note" id="rc-note">&nbsp;</p>
+
+    <h4 class="h4" style="margin-top:26px">What researchers measured in the big models</h4>
+    <div class="found">
+      <p><b>Images.</b> Carlini and colleagues took the 350,000 most-repeated images in Stable Diffusion&rsquo;s training set and generated 500 pictures for each, 175 million in all, hunting for copies. They found 109 near-copies of training images. Repetition was a major factor: copies came out most often for images that appeared at least 100 times in training. Stable Diffusion&rsquo;s own documentation says the same: &ldquo;we observe some degree of memorization for images that are duplicated in the training data&rdquo;.</p>
+      <p><b>Pieces of images.</b> This is the study closest to the collage claim. Somepalli and colleagues had Stable Diffusion make 9,000 pictures from captions in its own training data, then searched 12 million training images for matches, counting a reused object or background as well as a whole picture. About 1.88% of the pictures scored as close matches. In those cases they describe the model as &ldquo;piecing together foreground and background objects that it has memorized&rdquo;. They searched under 1% of the training set, and say the true rate is higher. Their summary cuts both ways. Typical pictures &ldquo;do not appear to contain copied content&rdquo; that their search could detect, but copies turn up &ldquo;often enough that their presence cannot be safely ignored&rdquo;.</p>
+      <p><b>Text.</b> An earlier study by Carlini and colleagues attacked GPT-2 on purpose. They picked 1,800 suspicious outputs and found over 600 of them were word-for-word from its training data. Some of that text appeared in just one training document, so memorising is not limited to famous passages.</p>
+      <p><b>Ordinary writing.</b> McCoy and colleagues checked machine-written text against the training data, phrase by phrase. At the level of whole sentence structure it was as novel as human writing, or more so. Small-scale patterns, such as which words sit next to each other, were less novel than a person&rsquo;s. They also found that models &ldquo;still sometimes copy substantially&rdquo;, in some cases reproducing passages over 1,000 words long.</p>
+    </div>
+  </div>
+
+  <div class="exhibit" id="ex-5f">
+    <div class="ex-head"><span class="ex-id">5F</span><h3>Feed it more and it copies less</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">We cut the training list from 5D in two and trained two fresh copies of the names model from scratch. Twin A learned only from one half and twin B only from the other, so the twins share not one name. Then we handed both the same dice: the same random numbers to pick their letters with. Whatever differs between them comes from what they learned. Start with 30 names each, then give them more.</p>
+    <div class="controls" id="tw-sizes" role="group" aria-label="How many names each twin learned from"><span class="lab">Names each twin learned from</span></div>
+    <div class="twins">
+      <div>
+        <div class="tw-row tw-head" aria-hidden="true"><span>Twin A wrote</span><span>Twin B wrote</span><span></span></div>
+        <ol class="tw-list" id="tw-list" aria-label="What the two twins wrote from the same dice"></ol>
+        <p class="tw-key"><span><i class="kd trn" aria-hidden="true"></i> on its own training list</span><span><i class="kd held" aria-hidden="true"></i> a real name it was never shown</span><span><i class="kd fresh" aria-hidden="true"></i> on no list</span><span><b class="tw-sh">abc</b> the letters both twins wrote</span></p>
+        <div class="controls" style="margin:12px 0 0"><button class="btn" id="tw-roll" type="button">Roll new dice for both</button></div>
+      </div>
+      <div>
+        <p class="verdict-top" id="tw-say" role="status" style="margin-top:0">&nbsp;</p>
+        <div class="ruler-own tw-ask">
+          <label class="lab" for="tw-pre">Start a name for them</label>
+          <input class="word" id="tw-pre" type="text" value="mar" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <p class="guess-h" id="tw-gh" style="margin-top:12px">&nbsp;</p>
+        <div class="tw-bars" id="tw-bars"></div>
+        <p class="tw-key" aria-hidden="true"><span><i class="tw-sw a"></i> twin A</span><span><i class="tw-sw b"></i> twin B</span></p>
+      </div>
+    </div>
+    <h4 class="h4" style="margin-top:26px">The full count: 50,000 rolls of the dice at each size</h4>
+    <div class="tbl-wrap">
+      <table class="tbl fit" id="tw-tbl">
+        <thead><tr><th>Names each twin got</th><th>Written straight off its own list</th><th>Twins began with the same two letters</th><th>Twins wrote the same whole name</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="ex-note" id="tw-note">&nbsp;</p>
+    <p class="ex-note"><b>Engineers call this learning a distribution.</b> A distribution is a set of odds: how likely each thing is. Emma is likely. Xqzv is not. Each time a model is shown an example, training nudges its dials so that example becomes a little more likely. Every twin got the same amount of training. With 30 names, that meant being shown each one <span id="tw-rep-lo">4,968</span> times, and those 30 ended up with all the odds. With 13,247 names it meant <span id="tw-rep-hi">24</span> showings each, and no single name got pushed far. What builds up instead is whatever the names have in common: how they tend to begin, which letters follow which, how they end. Two lists of real names differ in every entry and agree on that, so the twins&rsquo; odds drift together. Ask how likely a name is that neither twin has seen, and the answers of the 30-name twins are typically <span id="tw-gap-lo">26,000 times</span> apart. For the 13,247-name twins it is <span id="tw-gap-hi">4.2 times</span>.</p>
+    <p class="ex-note"><b>The same experiment has been run on pictures.</b> Kadkhodaie and colleagues trained pairs of image generators on face photos, with no photo shared between the pair, and started both from the same static. With 100 photos or fewer each, &ldquo;the networks memorize, producing samples nearly identical to examples from the training set&rdquo;. With 100,000 photos each, &ldquo;the two networks generate nearly identical samples, which no longer resemble images in their corresponding training sets&rdquo;. Our twins run out of names at 13,247 and are still on their way there. Stable Diffusion was trained on at least 160 million pictures.</p>
+    <p class="ex-note src-line"><a href="https://arxiv.org/abs/2310.02557">Kadkhodaie, Guth, Simoncelli &amp; Mallat, 2023</a></p>
+
+    <div class="sub-ex" id="lv">
+      <div class="ex-head"><h3>Pull one name out. Nothing falls over.</h3><span class="badge live">Runs live in your browser</span></div>
+      <p class="ex-sub">We trained the 5D model a second time and changed one thing: of the <span id="lv-n">26,494</span> names on its list, one had its lessons switched off. The name is <span id="lv-name">annaline</span>. Same starting dials, same queue of lessons, same everything else. Then we handed the old model and the new one the same dice.</p>
+      <div class="controls" id="lv-tags" role="group" aria-label="What was changed in the training"><span class="lab">What we changed</span></div>
+      <div class="twins">
+        <div>
+          <div class="tw-row tw-head" aria-hidden="true"><span>The 5D model</span><span id="lv-head">&nbsp;</span><span></span></div>
+          <ol class="tw-list" id="lv-list" aria-label="What the two models wrote from the same dice"></ol>
+          <p class="tw-key"><span><b class="tw-sh">abc</b> the letters both models wrote</span></p>
+          <div class="controls" style="margin:12px 0 0"><button class="btn" id="lv-roll" type="button">Roll new dice for both</button></div>
+          <p class="small" id="lv-own" role="status" style="margin:14px 0 0">&nbsp;</p>
+        </div>
+        <div>
+          <p class="verdict-top" id="lv-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="ruler-own tw-ask">
+            <label class="lab" for="lv-pre">Start a name for them</label>
+            <input class="word" id="lv-pre" type="text" value="annalin" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <p class="guess-h" id="lv-gh" style="margin-top:12px">&nbsp;</p>
+          <div class="tw-bars" id="lv-bars"></div>
+          <p class="tw-key" aria-hidden="true"><span><i class="tw-sw a"></i> the 5D model</span><span><i class="tw-sw b"></i> the changed model</span></p>
+        </div>
+      </div>
+      <h4 class="h4" style="margin-top:26px">The full count: 50,000 rolls of the dice for each change</h4>
+      <div class="tbl-wrap">
+        <table class="tbl fit" id="lv-tbl">
+          <thead><tr><th>What we changed in the training</th><th>Names that came out the same</th><th>Began with the same two letters</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ex-note" id="lv-note">&nbsp;</p>
+      <p class="ex-note" id="lv-note2">&nbsp;</p>
+      <p class="ex-note"><b>Privacy researchers have a name for the strict version of this: differential privacy.</b> It is a promise that whatever a system puts out would be almost exactly as likely with or without any one person&rsquo;s record, so that nobody studying the output can tell whether that record went in. Dwork, McSherry, Nissim and Smith set out the definition in 2006. In 2016 Abadi and colleagues showed how to train a neural network to it: cap how hard any one example may push the dials, then add noise on top. Most models are not trained that way, and this one was not, so nothing here is a guarantee. The name we took out did get a little rarer, and 5E shows what happens to a thing that is shown over and over. But plain training already leans the same way. It spreads what it learns so thinly that one example among <span id="lv-n2">26,494</span> counts for about as much as its place in the queue.</p>
+      <p class="ex-note src-line"><a href="https://arxiv.org/abs/1607.00133">Abadi and colleagues, 2016</a></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Three more things that copying cannot explain</h3>
+  <div class="others three">
+    <article>
+      <h4>Nothing to copy from</h4>
+      <p>AlphaZero learned chess, shogi and Go &ldquo;starting from random play, and given no domain knowledge except the game rules&rdquo;. It never saw a human game. Within a day it played each at superhuman level.</p>
+      <p class="src"><a href="https://arxiv.org/abs/1712.01815">Silver et al., 2017</a></p>
+    </article>
+    <article>
+      <h4>Pictures of things that do not exist</h4>
+      <p>When OpenAI introduced its first DALL&middot;E image generator, it reported that the model could &ldquo;combine disparate ideas to synthesize objects, some of which are unlikely to exist in the real world&rdquo;. There is no photo of such an object to copy.</p>
+      <p class="src"><a href="https://openai.com/index/dall-e/">OpenAI, 2021</a></p>
+    </article>
+    <article>
+      <h4>Names it was never shown</h4>
+      <p id="pt-held">In exhibit 5D the names model wrote hundreds of real names that had been hidden from it. A list cannot contain what was never put on it. Only a sense of what names are like can produce them.</p>
+      <p class="src">Measured on this page</p>
+    </article>
+  </div>
+
+  <div class="takeaway" style="margin-top:34px">
+    <p class="eyebrow">What you just saw</p>
+    <p>A model is far too small to be an archive. What it makes is, in the usual case, not in its training set: where we could search, we did. The same request gives a different picture from every start. And an address halfway between two requests still gives a picture, though no archive has anything filed halfway between a cat and an owl.</p>
+    <p>The exception is real. Material that was repeated many times in training can come back out word for word, or nearly pixel for pixel. That is a measured fault, and it is rare next to everything else these models produce.</p>
+    <p>So &ldquo;AI is plagiarism&rdquo; is wrong as a description of how these models work. Whether it was fair to train them on people&rsquo;s work without asking, crediting or paying is a separate question, and nothing here answers it.</p>
+  </div>
+</section>

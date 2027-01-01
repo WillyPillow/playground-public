@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideas inside the machine</title>
+<meta name="claude:search" content="An interactive page that tests five common claims about AI on real models: that it is just autocomplete, does not know what words mean, only matches pixels, has no understanding, and is a plagiarism machine. You look up words in a word-vector model, draw doodles for an image recogniser, scrub through GPT-2&#39;s layers, flip discs inside an Othello model&#39;s head, watch Stable Diffusion turn static into pictures, and see when models do copy. A long scrolling page with live canvases and charts. Also known as an AI interpretability demo or neural network visualiser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one 66ch reading column that opens into wide exhibit panels. Blue = what the model does, orange = what you changed. */
+  --paper:#f1f3f8; --panel:#ffffff; --panel-2:#f5f7fb; --ink:#0f1a2e; --ink-2:#55627a; --line:#d6dce8; --line-2:#e8ecf3;
+  --accent:#1c57c8; --model:#257de0; --you:#f47230; --you-ink:#b0440c;
+  --pos:#257de0; --neg:#ec4647; --mid:#efefef; --grid:#e7e9ee; --axis:#c2c7d1;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Source Serif 4","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0a101d; --panel:#141c2e; --panel-2:#1a2439; --ink:#e9eef8; --ink-2:#9ba9c1; --line:#2a3651; --line-2:#202b43;
+    --accent:#86b4ff; --model:#338ced; --you:#e76624; --you-ink:#ff9d68;
+    --pos:#338ced; --neg:#eb6263; --mid:#283247; --grid:#232e47; --axis:#3b4865;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0a101d; --panel:#141c2e; --panel-2:#1a2439; --ink:#e9eef8; --ink-2:#9ba9c1; --line:#2a3651; --line-2:#202b43;
+  --accent:#86b4ff; --model:#338ced; --you:#e76624; --you-ink:#ff9d68;
+  --pos:#338ced; --neg:#eb6263; --mid:#283247; --grid:#232e47; --axis:#3b4865;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.125rem;line-height:1.6;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.prose{max-width:66ch}
+.prose p{margin:0 0 1em}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(2.9rem,9.2vw,6.4rem);font-weight:800;line-height:.93;letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,4.8vw,3.2rem);font-weight:800;line-height:1.02;letter-spacing:-.03em;margin-bottom:.45em}
+h3{font-size:1.22rem;font-weight:700;letter-spacing:-.012em;line-height:1.2}
+h4{font-size:1rem;font-weight:700}
+a{color:var(--accent);text-underline-offset:.15em}
+em{font-style:italic}
+strong{font-weight:650}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin:0 0 14px}
+.tok{font-family:var(--mono);font-size:.92em;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:.05em .38em;white-space:nowrap}
+.small{font-family:var(--display);font-size:.9rem;line-height:1.45;color:var(--ink-2)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+canvas{display:block;max-width:100%}
+
+/* hero */
+.hero{padding:56px 0 30px}
+.hero h1{max-width:12ch}
+.hero-code{margin:30px 0 8px}
+#hero-code{width:100%;height:34px;border-radius:4px}
+.hero-cap{font-family:var(--mono);font-size:.8rem;color:var(--ink-2);margin:0;max-width:70ch}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;margin-top:34px;align-items:start}
+.lede{font-size:1.34rem;line-height:1.5;margin:0;max-width:34ch}
+.lede + p{margin:.9em 0 0;max-width:46ch;color:var(--ink-2)}
+.toc{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);font-family:var(--display)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:2.2em 1fr;gap:2px 10px;padding:11px 0;color:var(--ink);text-decoration:none;line-height:1.25}
+.toc a:hover b{text-decoration:underline;text-underline-offset:.15em}
+.toc .n{font-family:var(--mono);font-size:.8rem;color:var(--ink-2);padding-top:.2em}
+.toc b{font-weight:700;font-size:1.05rem}
+.toc span.k{grid-column:2;font-size:.85rem;color:var(--ink-2)}
+
+/* primer */
+.primer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 14px}
+.primer > div{border-top:2px solid var(--ink);padding-top:12px}
+.primer h4{font-size:1.02rem;margin-bottom:4px}
+.primer p{margin:0;font-size:1rem;line-height:1.45;color:var(--ink-2)}
+.primer .n{font-family:var(--mono);font-size:.78rem;color:var(--ink-2);display:block;margin-bottom:6px}
+.pfig{height:54px;display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--mono);font-size:.85rem}
+.pfig .cells{display:flex;gap:2px}
+.pfig .cells i{width:9px;height:26px;border-radius:2px;display:block}
+.pfig .stack{display:flex;gap:5px;align-items:center}
+.pfig .stack i{width:12px;height:40px;border:1.5px solid var(--ink-2);border-radius:3px;display:block}
+.pfig .arrow{color:var(--ink-2)}
+.pfig .bars{display:flex;flex-direction:column;gap:3px}
+.pfig .bars i{height:7px;border-radius:2px;background:var(--model);display:block}
+
+section{padding:64px 0 10px}
+.sec-head{display:grid;gap:0}
+.sec-rule{height:2px;background:var(--ink);margin-bottom:18px}
+
+/* exhibits */
+.exhibit{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px 24px;margin:26px 0 34px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:6px}
+.ex-id{font-family:var(--mono);font-size:.8rem;font-weight:600;background:var(--ink);color:var(--panel);border-radius:5px;padding:2px 7px;align-self:center}
+.badge{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+.badge::before{content:"";width:9px;height:9px;display:block}
+.badge.live::before{border-radius:50%;background:var(--model)}
+.badge.rec::before{background:var(--ink-2)}
+.badge.replay::before{width:0;height:0;border-left:9px solid var(--ink-2);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ex-sub{font-family:var(--display);font-size:1rem;line-height:1.45;color:var(--ink-2);margin:0 0 16px;max-width:74ch}
+.ex-note{font-family:var(--display);font-size:.92rem;line-height:1.45;color:var(--ink-2);margin:14px 0 0;max-width:78ch}
+.ex-note b,.ex-sub b{color:var(--ink);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 16px}
+.controls label,.lab{font-family:var(--display);font-size:.9rem;color:var(--ink-2)}
+.chip{font-family:var(--display);font-size:.9rem;line-height:1.2;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chip:hover{border-color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip.mono{font-family:var(--mono);font-size:.84rem}
+.btn{font-family:var(--display);font-weight:650;font-size:.92rem;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 14px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--panel)}
+.btn.you{border-color:var(--you-ink);color:var(--you-ink)}
+.btn.you:hover{background:var(--you-ink);color:var(--panel)}
+input.word{font-family:var(--mono);font-size:1rem;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink-2);border-radius:8px;padding:7px 10px;width:9.5em;max-width:100%}
+select.word{font-family:var(--display);font-size:.95rem;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink-2);border-radius:8px;padding:7px 8px}
+.msg{font-family:var(--display);font-size:.9rem;color:var(--you-ink);min-height:1.3em;margin:-6px 0 10px}
+.loading{font-family:var(--mono);font-size:.85rem;color:var(--ink-2);padding:18px 0}
+.takeaway{border-left:4px solid var(--model);padding:4px 0 4px 18px;margin:8px 0 0;max-width:66ch}
+.takeaway p{margin:0 0 .6em}
+.takeaway p:last-child{margin:0}
+.takeaway .eyebrow{margin-bottom:6px}
+
+/* 1A barcodes */
+.codes{display:grid;grid-template-columns:minmax(5.5em,max-content) minmax(0,1fr) 4.6em;gap:7px 12px;align-items:center}
+.codes .h{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.codes .w{font-family:var(--mono);font-size:.92rem;overflow-wrap:anywhere}
+.codes .w.q{font-weight:600}
+.codes canvas{width:100%;height:22px;border-radius:3px}
+.codes .s{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2)}
+.codes .sep{grid-column:1/-1;font-family:var(--display);font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line-2);padding-top:9px;margin-top:5px}
+.scale-key{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;color:var(--ink-2);margin-top:12px}
+.scale-key i{display:block;width:120px;height:9px;border-radius:2px;background:linear-gradient(90deg,var(--neg),var(--mid) 50%,var(--pos))}
+
+/* 1B map */
+.map-wrap{position:relative}
+#map-cv{width:100%;touch-action:pan-y;cursor:crosshair}
+.map-read{font-family:var(--display);font-size:.95rem;line-height:1.45;margin:10px 0 0;min-height:2.9em}
+.map-read .tok{margin:0 1px}
+
+/* 1C ruler */
+#ruler-svg{width:100%;display:block;overflow:visible}
+.ruler-own{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-top:1px solid var(--line-2);padding-top:14px;margin-top:6px}
+
+/* 1D arithmetic */
+.arith{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:1.2rem;margin-bottom:14px}
+.eq .op{color:var(--ink-2)}
+.eq input.word{width:6.4em;font-size:1rem}
+.eq .res{font-weight:600;background:var(--model);color:#fff;border-radius:8px;padding:5px 12px;font-size:1.05rem}
+.ranks{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-family:var(--mono);font-size:.9rem}
+.ranks .bar{height:10px;background:var(--panel-2);border-radius:0 4px 4px 0;overflow:hidden}
+.ranks .bar i{display:block;height:100%;background:var(--model);border-radius:0 4px 4px 0;transition:width .2s}
+.ranks .v{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;font-size:.82rem}
+#arith-svg{width:100%;height:auto;display:block}
+
+/* exhibit 2 */
+.vis{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+.pad-col{position:sticky;top:14px}
+#pad{width:100%;aspect-ratio:1;background:var(--panel-2);border:1.5px solid var(--ink-2);border-radius:12px;touch-action:none;cursor:crosshair}
+.pad-btns{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+.samples{display:flex;flex-wrap:wrap;gap:6px}
+.verdict-top{font-family:var(--display);font-size:1.05rem;margin:14px 0 0;line-height:1.35}
+.verdict-top b{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.step{border-top:1px solid var(--line);padding:16px 0 18px}
+.step:first-child{border-top:0;padding-top:0}
+.step-h{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}
+.step-n{font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
+.step p{font-family:var(--display);font-size:.93rem;line-height:1.45;color:var(--ink-2);margin:0 0 12px;max-width:68ch}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+.s1{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#v-input{width:112px;height:112px;border:1px solid var(--line);border-radius:4px}
+#v-nums{font-family:var(--mono);font-size:.62rem;line-height:1.25;color:var(--ink-2);white-space:pre;overflow:hidden;max-width:100%}
+.dets{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.det{display:grid;gap:4px;justify-items:center}
+.det canvas.act{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:4px}
+.det canvas.ker{width:26px;height:26px;border-radius:2px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.unit{border:1px solid var(--line);border-radius:10px;padding:9px;display:grid;gap:7px;background:var(--panel)}
+.unit.off{border-style:dashed;border-color:var(--you)}
+.unit.off .u-vis{opacity:.32}
+.u-vis{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center}
+.u-fire{width:62px;height:62px;border:1px solid var(--line);border-radius:4px}
+.u-favs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.u-favs canvas{width:100%;aspect-ratio:1;border:1px solid var(--line-2);border-radius:3px}
+.u-cap{font-family:var(--display);font-size:.78rem;line-height:1.3;color:var(--ink-2)}
+.u-cap b{color:var(--ink);font-weight:650}
+.u-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.u-btn{font-family:var(--display);font-size:.8rem;font-weight:650;border:1.2px solid var(--ink-2);background:var(--panel);color:var(--ink);border-radius:7px;padding:4px 8px;cursor:pointer}
+.unit.off .u-btn{border-color:var(--you-ink);color:var(--you-ink)}
+.bars16{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.3em;gap:4px 10px;align-items:center;font-family:var(--ui);font-size:.82rem}
+.bars16 .nm.top{font-weight:700}
+.bars16 .tr{position:relative;height:11px;background:var(--panel-2);border-radius:0 4px 4px 0}
+.bars16 .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--model);border-radius:0 4px 4px 0;transition:width .15s}
+.bars16 .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--you);display:none}
+.bars16.cmp .tr u{display:block}
+.bars16 .v{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right}
+.cmp-key{font-family:var(--display);font-size:.82rem;color:var(--ink-2);margin:8px 0 0;display:none}
+.cmp-key.on{display:flex;align-items:center;gap:7px}
+.cmp-key i{display:block;width:2px;height:14px;background:var(--you)}
+
+/* exhibit 3 */
+.sent{font-family:var(--mono);font-size:1.05rem;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 14px}
+.sent span{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.sent .blank{border:1.5px dashed var(--ink-2);background:transparent;min-width:5.5em;text-align:center;font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:4px 0 12px}
+.strip button{font-family:var(--mono);font-size:.74rem;line-height:1.2;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 2px 7px;cursor:pointer;color:var(--ink);display:grid;gap:3px;min-width:0}
+.strip button .d{font-size:.62rem;color:var(--ink-2)}
+.strip button .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.strip button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.strip button[aria-pressed="true"] .d{color:var(--panel);opacity:.75}
+.strip button.hit .t{color:var(--model)}
+.strip button[aria-pressed="true"].hit .t{color:inherit}
+.lens{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:6px}
+.slider-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--model);margin:0}
+.guess-h{font-family:var(--display);font-size:.95rem;margin:0 0 8px}
+.guess-h b{font-weight:700}
+.guesses{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-family:var(--mono);font-size:.9rem}
+.guesses .bar{height:12px;background:var(--panel-2);border-radius:0 4px 4px 0}
+.guesses .bar i{display:block;height:100%;background:var(--axis);border-radius:0 4px 4px 0;transition:width .15s}
+.guesses .ans + .bar i{background:var(--model)}
+.guesses .ans{font-weight:600}
+.guesses .v{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;font-size:.82rem}
+.chart-t{font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin:0 0 4px}
+svg.chart{width:100%;height:auto;display:block;touch-action:pan-y;cursor:ew-resize;font-family:var(--ui)}
+.stage{font-family:var(--display);font-size:.95rem;line-height:1.45;margin:12px 0 0;padding:10px 12px;background:var(--panel-2);border-radius:8px}
+.swp-key{font-family:var(--display);font-size:.92rem;color:var(--ink-2);margin:0 0 8px}
+.swp-key b,.swp-tag{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.swp-scroll{overflow-x:auto;padding:2px 0 4px}
+.swp{display:grid;grid-template-columns:auto repeat(8,max-content) minmax(0,1fr);gap:0 5px;align-items:center;justify-content:start;font-family:var(--mono);font-size:clamp(.54rem,2.75vw,.95rem)}
+.swp-tag{padding-right:6px}
+.swp-t{font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:.22em .5em;text-align:center;white-space:nowrap}
+.swp-t.dim{color:var(--ink-2)}
+.swp-t.src{border-color:var(--you);background:color-mix(in srgb,var(--you) 18%,var(--panel))}
+button.swp-t{cursor:pointer;border-color:var(--ink-2)}
+button.swp-t:hover{background:color-mix(in srgb,var(--you) 10%,var(--panel-2))}
+button.swp-t[aria-pressed="true"]{border-color:var(--you);box-shadow:inset 0 0 0 1.5px var(--you)}
+.swp-arrow{justify-self:center;width:2px;height:24px;background:var(--you);position:relative;margin:3px 0 9px}
+.swp-arrow::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid var(--you);border-bottom:0}
+.swp-arrow span{position:absolute;top:50%;transform:translateY(-50%);left:11px;white-space:nowrap;font-family:var(--display);font-size:.76rem;color:var(--you-ink)}
+.swp-arrow.l span{left:auto;right:11px}
+.swp-ans{grid-row:3;grid-column:10;padding-left:8px;font-family:var(--display);font-size:.9rem;color:var(--ink-2);white-space:nowrap}
+.swp-ans b{font-family:var(--mono);font-weight:700;color:var(--ink);border:1.5px dashed var(--ink-2);border-radius:6px;padding:.2em .55em;margin:0 6px 0 4px}
+.swp-ans.hit b{border-color:var(--you);border-style:solid;background:color-mix(in srgb,var(--you) 18%,var(--panel))}
+.swp-hint{font-family:var(--display);font-size:.84rem;line-height:1.4;color:var(--ink-2);margin:8px 0 16px;max-width:74ch}
+.swp-tour .chip b{font-family:var(--mono);font-weight:700;margin-right:3px}
+.swp-map .chart-t{display:block;margin-bottom:2px}
+.swp-map .chart-t b{color:var(--ink);font-weight:650}
+#pt-depth{-webkit-appearance:none;appearance:none;display:block;height:24px;margin:0;background:transparent;cursor:ew-resize}
+#pt-depth::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+#pt-depth::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+#pt-depth::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--you);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink-2);margin-top:-7px}
+#pt-depth::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--you);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink-2)}
+.swp-cap{font-family:var(--display);font-size:.82rem;line-height:1.4;color:var(--ink-2);margin:8px 0 0;max-width:60ch}
+.swp-op{font-family:var(--display);font-size:.95rem;line-height:1.45;margin:0 0 16px}
+.swp-why{font-family:var(--display);font-size:.95rem;line-height:1.45;margin:0;padding:10px 12px;background:var(--panel-2);border-radius:8px}
+.swp-res .verd{font-size:1.12rem;margin-bottom:4px}
+@media (max-width:640px){.swp{gap:0 3px}.swp-tag{padding-right:3px}.swp-t{padding:.25em .32em}.swp-arrow span{font-size:.7rem}.swp-ans{grid-row:4;grid-column:1/-1;padding:10px 0 0}}
+@media (max-width:860px){.swp-res{order:-1}}
+.patch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+#grid-cv{width:100%;cursor:pointer;touch-action:pan-y}
+.gkey{display:flex;align-items:center;gap:8px;font-family:var(--ui);font-size:.75rem;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.gkey i{display:block;width:110px;height:9px;border-radius:2px;background:linear-gradient(90deg,var(--panel-2),var(--you))}
+.res2{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.3em;gap:7px 10px;align-items:center;font-family:var(--mono);font-size:.92rem;margin:8px 0 10px}
+.res2 .bar{height:14px;background:var(--panel-2);border-radius:0 4px 4px 0}
+.res2 .bar i{display:block;height:100%;border-radius:0 4px 4px 0;transition:width .15s}
+.res2 .v{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;font-size:.82rem}
+.res2 .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.verd{font-family:var(--display);font-size:1rem;line-height:1.4;margin:0}
+.verd b{font-weight:800}
+
+/* section 4 replays */
+.replays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0}
+.replays .exhibit{margin:0}
+.replays .wide{grid-column:1/-1}
+.q{font-family:var(--body);font-style:italic;font-size:1.08rem;margin:0 0 14px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:30px 7px;margin:4px 0 16px;font-family:var(--display)}
+.node{font-family:var(--mono);font-size:.95rem;font-weight:600;border:1.5px solid var(--ink);border-radius:9px;padding:7px 11px;background:var(--panel);position:relative}
+.node.mid{border-color:var(--model);box-shadow:inset 0 0 0 1px var(--model)}
+.node.mid.sw{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}
+.node small{position:absolute;left:0;top:-1.55em;font-family:var(--mono);font-size:.62rem;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.chain{padding-top:1.3em}
+.link{font-size:.82rem;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.link::after{content:"";width:14px;height:0;border-top:1.5px solid var(--ink-2);position:relative}
+.link::before{content:"";order:3;border-left:7px solid var(--ink-2);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:-6px}
+.poem{font-family:var(--body);font-size:1.08rem;line-height:1.7;margin:0 0 14px;padding-left:14px;border-left:2px solid var(--line)}
+.poem .end{font-family:var(--mono);font-size:.95em;font-weight:600;border-bottom:2.5px solid var(--model);padding:0 2px}
+.poem .end.sw{border-color:var(--you)}
+.plan{font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin:0 0 12px}
+.plan .tok.x{text-decoration:line-through;opacity:.6}
+.reply{font-family:var(--body);font-size:1.05rem;line-height:1.5;border:1px solid var(--line);border-radius:12px 12px 12px 3px;padding:12px 14px;margin:12px 0 0;background:var(--panel-2)}
+.reply.sw{border-color:var(--you)}
+.fires{font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin:0 0 12px}
+.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 34px;margin-top:4px}
+.knob{min-width:0}
+.knob h4{font-family:var(--display);font-size:1.02rem;font-weight:700;margin:0 0 6px}
+.chat{display:grid;gap:6px}
+.chat .ask{font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin:8px 0 0}
+.chat .ask:first-child{margin-top:0}
+.chat .ask.said{font-family:var(--body);font-style:italic;font-size:1.04rem;line-height:1.45;color:var(--ink)}
+.chat .reply{margin:0}
+.chat .reply.told{font-family:var(--display);font-size:.97rem}
+@media (max-width:860px){.knobs{grid-template-columns:minmax(0,1fr)}}
+.others{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin:18px 0 0}
+.others article{padding:14px 18px 6px 0;border-right:1px solid var(--line);margin-right:18px}
+.others article:last-child{border-right:0;margin-right:0;padding-right:0}
+.others h4{margin-bottom:5px}
+.others p{font-size:.98rem;line-height:1.45;margin:0 0 8px}
+.others .src{font-family:var(--mono);font-size:.72rem;color:var(--ink-2)}
+
+/* section 5 */
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin:22px 0 0}
+.twocol > div{border-top:2px solid var(--ink);padding-top:12px}
+.twocol h3{margin-bottom:8px}
+.twocol ul{margin:0;padding-left:1.1em}
+.twocol li{margin:0 0 .6em;line-height:1.5}
+footer{padding:54px 0 70px}
+footer h3{margin:0 0 10px}
+.srcs{font-family:var(--display);font-size:.9rem;line-height:1.5;color:var(--ink-2);columns:2;column-gap:40px;padding-left:1.1em;margin:0}
+.srcs li{break-inside:avoid;margin:0 0 .55em}
+.method{font-family:var(--display);font-size:.9rem;line-height:1.5;color:var(--ink-2);max-width:86ch;margin:0 0 20px}
+
+/* ---------- 4D: a board read out of Othello-GPT ---------- */
+#ex-4d{--mine:#0e9384;--disc-b:#16181d;--disc-w:#fcfcfa;--disc-edge:#5b6577}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #ex-4d{--mine:#2bbfa9;--disc-edge:#a9b4c8} }
+:root[data-theme="dark"] #ex-4d{--mine:#2bbfa9;--disc-edge:#a9b4c8}
+.ot-moves{display:flex;flex-wrap:wrap;gap:1px 2px;margin:0 0 10px}
+.ot-mv{font-family:var(--mono);font-size:.8rem;line-height:1.3;border:0;background:none;color:var(--ink-2);opacity:.42;padding:2px 4px;border-radius:4px;cursor:pointer}
+.ot-mv.on{opacity:1;color:var(--ink)}
+.ot-mv.cur{background:var(--ink);color:var(--panel)}
+.ot-mv:hover{opacity:1}
+.ot-scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:0 0 6px}
+.ot-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;margin:20px 0 4px}
+.ot-side{min-width:0;max-width:410px}
+.ot-k{font-family:var(--display);font-size:.88rem;line-height:1.4;color:var(--ink-2);margin:0 0 8px;min-height:2.8em}
+.ot-wrap{display:grid;grid-template-columns:1.1em minmax(0,1fr);grid-template-rows:1.3em auto;gap:2px 4px;font-family:var(--mono);font-size:.68rem;color:var(--ink-2)}
+.ot-cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center}
+.ot-rows{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));align-items:center;text-align:center}
+.ot-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ot-cell{position:relative;aspect-ratio:1;background:var(--panel-2);border:0;padding:0;margin:0;display:grid;place-items:center;min-width:0;font:inherit;color:inherit;border-radius:0;appearance:none;-webkit-appearance:none}
+.ot-cell > *{grid-area:1/1;box-sizing:border-box;border-radius:50%}
+button.ot-cell:disabled{cursor:default}
+button.ot-cell:not(:disabled){cursor:pointer}
+button.ot-cell:not(:disabled):hover{background:color-mix(in srgb,var(--you) 16%,var(--panel-2))}
+button.ot-cell:focus-visible{outline:2px solid var(--you);outline-offset:-2px;z-index:2}
+.ot-disc{width:78%;height:78%;border:1.5px solid var(--disc-edge)}
+.ot-disc.b{background:var(--disc-b)}
+.ot-disc.w{background:var(--disc-w)}
+.ot-disc.mine{background:var(--mine);border-color:var(--mine)}
+.ot-disc.theirs{background:transparent;border:3px solid var(--mine)}
+.ot-disc.flipped{box-shadow:0 0 0 3px var(--you)}
+.ot-ring{width:30%;height:30%;border:1.5px solid var(--ink-2)}
+.ot-ring.new{border-color:var(--you);border-width:2.5px;width:36%;height:36%}
+.ot-ring.gone{border-style:dashed;opacity:.5}
+.ot-dot{background:var(--model);z-index:1}
+.ot-dot.bad{background:transparent;border:2px solid var(--neg)}
+.ot-dot.new{box-shadow:0 0 0 3px var(--you);animation:ot-pop .45s ease-out}
+.ot-ghost{width:34%;height:34%;border:2px dashed var(--model)}
+@keyframes ot-pop{from{transform:scale(.2)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){ .ot-dot.new{animation:none} }
+.ot-cell.wrong{box-shadow:inset 0 0 0 2.5px var(--neg)}
+.ot-cell.last::after{content:"";position:absolute;right:8%;top:8%;width:11%;height:11%;border-radius:50%;background:var(--ink-2)}
+.ot-cap{font-family:var(--display);font-size:.92rem;line-height:1.45;margin:10px 0 0;color:var(--ink);min-height:4.4em}
+.ot-cap .yes{color:var(--model);font-weight:700}
+.ot-cap .no{color:var(--you-ink);font-weight:700}
+.ot-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--display);font-size:.82rem;line-height:1.3;color:var(--ink-2);margin:10px 0 0;padding:0;list-style:none}
+.ot-key li{display:inline-flex;align-items:center;gap:6px}
+.ot-key i{display:inline-block;width:13px;height:13px;border-radius:50%;box-sizing:border-box;flex:none}
+.ot-key i.ot-disc.theirs{border-width:2.5px}
+.ot-key i.ot-ring{width:9px;height:9px}
+.ot-key i.ot-dot{width:10px;height:10px}
+.ot-key i.k-wrong{border-radius:2px;box-shadow:inset 0 0 0 2px var(--neg);background:var(--panel-2)}
+.ot-key i.k-flip{background:var(--panel-2);border:1.5px solid var(--disc-edge);box-shadow:0 0 0 2.5px var(--you);width:10px;height:10px;margin:0 2px}
+.ot-key i.k-last{width:6px;height:6px;background:var(--ink-2)}
+.ot-key i.k-new{width:9px;height:9px;background:var(--panel-2);box-shadow:0 0 0 2.5px var(--you);margin:0 2px}
+.ot-key i.k-gone{width:11px;height:11px;border:2px dashed var(--ink-2)}
+.ot-layer{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:18px 0 6px;font-family:var(--display);font-size:.9rem;color:var(--ink-2)}
+.ot-layer input{flex:0 1 300px;min-width:140px}
+.ot-layer-say{font-family:var(--display);font-size:.9rem;color:var(--ink-2);margin:0 0 14px;line-height:1.45;max-width:74ch}
+.ot-layer-say b{color:var(--ink);font-weight:650}
+.ot-flip{font-family:var(--display);font-size:1rem;line-height:1.5;margin:0;max-width:78ch;min-height:3.2em}
+.ot-flip > p{margin:0 0 12px}
+.ot-flip > p:last-child{margin-bottom:0}
+.ot-flip b{font-weight:700}
+.ot-flip .yes{color:var(--model);font-weight:700}
+.ot-flip .no{color:var(--you-ink);font-weight:700}
+.ot-flip .why{color:var(--ink-2);font-size:.95rem}
+.ot-diff{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;align-items:baseline;margin:0 0 12px;padding:12px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px}
+.ot-diff p{margin:0}
+.ot-diff .k{font-size:.88rem;color:var(--ink-2)}
+.ot-diff .c{display:flex;flex-wrap:wrap;gap:6px 5px}
+.ot-chip{font-family:var(--mono);font-size:.76rem;line-height:1.55;padding:0 5px;border-radius:5px;border:1.5px solid var(--line-2);background:var(--panel);color:var(--ink)}
+.ot-chip.g{border-color:var(--model)}
+.ot-chip.new{box-shadow:0 0 0 2px var(--you)}
+.ot-chip.gone{border-style:dashed;color:var(--ink-2);text-decoration:line-through}
+.ot-chip.bad{border-color:var(--neg)}
+.ot-chip.miss{border-style:dashed;border-color:var(--neg)}
+.ot-hood{margin-top:26px}
+.ot-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 20px}
+.ot-steps li{border-top:2px solid var(--ink);padding-top:10px;font-family:var(--display);font-size:.92rem;line-height:1.45;color:var(--ink-2)}
+.ot-steps .n{font-family:var(--mono);font-size:.74rem;color:var(--ink-2);display:block;margin-bottom:4px}
+.ot-steps b{display:block;color:var(--ink);font-weight:650;font-size:.98rem;line-height:1.3;margin-bottom:4px}
+.ot-gauge{margin:22px 0 0;max-width:620px;--z:76%;--b:88%;--a:28%}
+.ot-gauge.rev{--z:24%;--b:12%;--a:72%}
+.g-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--ink-2);margin-bottom:22px}
+.g-track{position:relative;height:50px}
+.g-track > *{position:absolute;box-sizing:border-box}
+.g-line{left:0;right:0;top:8px;border-top:2px solid var(--line-2)}
+.g-zero{left:var(--z);top:-5px;height:28px;border-left:2px solid var(--ink-2);margin-left:-1px}
+.g-arrow{left:min(var(--a),var(--b));width:60%;top:7px;height:4px;background:var(--you);border-radius:2px}
+.g-arrow::after{content:"";position:absolute;top:-5px;left:-2px;border:7px solid transparent;border-right-color:var(--you);border-left-width:0}
+.ot-gauge.rev .g-arrow::after{left:auto;right:-2px;border:7px solid transparent;border-left-color:var(--you);border-right-width:0}
+.g-dot{top:1px;width:16px;height:16px;border-radius:50%;margin-left:-8px}
+.g-dot.b{left:var(--b);background:var(--panel);border:3px solid var(--model)}
+.g-dot.a{left:var(--a);background:var(--you);border:3px solid var(--you)}
+.g-lab{top:24px;transform:translateX(-50%);font-family:var(--display);font-size:.84rem;color:var(--ink);white-space:nowrap}
+.g-lab.z{left:var(--z);color:var(--ink-2)}
+.g-lab.b{left:var(--b);top:-22px}
+.g-lab.a{left:var(--a);top:-22px;font-weight:700}
+.ot-gauge figcaption{font-family:var(--display);font-size:.9rem;line-height:1.45;color:var(--ink-2);margin-top:4px;max-width:70ch}
+.ot-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;border-top:2px solid var(--ink);margin-top:26px;padding-top:14px}
+.ot-facts p{font-family:var(--display);font-size:.92rem;line-height:1.45;margin:0;color:var(--ink-2)}
+.ot-facts b{display:block;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.1;margin-bottom:5px}
+.ex-note.src-line{font-family:var(--mono);font-size:.72rem}
+@media (max-width: 640px){
+  .ot-boards,.ot-facts{grid-template-columns:minmax(0,1fr)}
+  .ot-scrub{grid-template-columns:auto minmax(0,1fr) auto}
+  .ot-scrub #ot-play{grid-column:1/-1;justify-self:start}
+  .ot-k,.ot-cap,.ot-flip{min-height:0}
+  .ot-diff{grid-template-columns:minmax(0,1fr);gap:4px 0}
+  .ot-diff .c{margin-bottom:8px}
+  .ot-steps{grid-template-columns:minmax(0,1fr)}
+  .ot-layer input{flex-basis:100%}
+}
+@media (min-width: 641px) and (max-width: 980px){ .ot-steps{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* section 5: the copying question */
+.pad{width:100%;aspect-ratio:1;background:var(--panel-2);border:1.5px solid var(--ink-2);border-radius:12px;touch-action:none;cursor:crosshair}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.h4{font-size:1.05rem;margin:0 0 6px}
+.room{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;align-items:start;margin:4px 0 16px}
+.room figure{margin:0;min-width:0}
+.room canvas{border:1px solid var(--line);border-radius:4px}
+#rm-model{width:230px;height:230px}
+.room figcaption{font-family:var(--display);font-size:.9rem;line-height:1.4;color:var(--ink-2);margin-top:8px;max-width:46ch}
+.room figcaption b{color:var(--ink);font-weight:650}
+.fact{font-family:var(--display);font-size:1.14rem;line-height:1.45;margin:0;max-width:60ch}
+.fact b{font-weight:800}
+.tbl-wrap{overflow-x:auto}
+.tbl{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--display);font-size:.92rem;line-height:1.35}
+.tbl th{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--ink-2);text-align:left;padding:6px 16px 6px 0;border-bottom:2px solid var(--ink)}
+.tbl td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.num{font-family:var(--mono);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl.fit{min-width:0;max-width:640px}
+@media (max-width:520px){.tbl.fit th,.tbl.fit td{padding-right:10px}.tbl.fit td.num{font-size:.8rem}}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.duel-card{border:1px solid var(--line);border-radius:12px;padding:14px}
+.duel-k{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px}
+.duel-ans{font-family:var(--display);font-size:1.05rem;line-height:1.3;margin:0 0 12px;min-height:1.8em}
+.duel-ans b{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.duel-src{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.duel-src canvas{width:96px;height:96px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2)}
+.duel-src p{font-family:var(--display);font-size:.86rem;line-height:1.4;color:var(--ink-2);margin:0}
+.duel-src p b{color:var(--ink);font-weight:650}
+.score{display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) 3.6em;gap:9px 12px;align-items:center;font-family:var(--display);font-size:.92rem;line-height:1.25}
+.score .nm small{display:block;color:var(--ink-2);font-size:.8rem}
+.score .tr{height:14px;background:var(--panel-2);border-radius:0 4px 4px 0}
+.score .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ink-2)}
+.score .tr i.m{background:var(--model)}
+.score .v{font-family:var(--mono);font-size:.88rem;font-variant-numeric:tabular-nums;text-align:right}
+.gen{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:start}
+#gn-cv{width:100%;aspect-ratio:1;background:var(--panel-2);border:1.5px solid var(--ink-2);border-radius:12px}
+.sheet{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sheet figure{margin:0;display:grid;gap:3px;min-width:0}
+.sheet canvas{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:var(--panel-2)}
+.sheet figcaption{font-family:var(--ui);font-size:.72rem;color:var(--ink-2);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.2em}
+.sub-ex{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:5px;align-content:start}
+.pair.hot{border-color:var(--ink-2);border-width:1.5px}
+.pair .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair canvas{width:100%;aspect-ratio:1;border:1px solid var(--line-2);border-radius:4px;background:var(--panel-2)}
+.pair .cap{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:var(--ui);font-size:.66rem;line-height:1.2;color:var(--ink-2)}
+.pair .w{font-family:var(--display);font-size:.85rem;font-weight:650;line-height:1.2}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+.nm-big{font-family:var(--mono);font-size:clamp(1.6rem,5vw,2.4rem);font-weight:600;letter-spacing:.02em;line-height:1.2;margin:0 0 12px;min-height:1.25em;overflow-wrap:anywhere}
+.nm-big .cur{display:inline-block;width:.55em;height:.11em;background:var(--model);margin-left:3px}
+.tally{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--display);font-size:.9rem;margin:0 0 12px;align-items:center}
+.tally span{display:inline-flex;align-items:center;gap:5px}
+.tally b{font-family:var(--mono);font-weight:600}
+.tally .of{color:var(--ink-2)}
+.nm-list{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;font-family:var(--mono);font-size:.95rem;max-height:17.5em;overflow-y:auto;border-top:1px solid var(--line-2)}
+.nm-list li{padding:2px 0;display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.kd{display:inline-block;width:10px;height:10px;flex:none;box-sizing:border-box}
+.kd.fresh{background:var(--model);border-radius:50%}
+.kd.held{border:3px solid var(--model);border-radius:50%}
+.kd.trn{background:var(--ink-2);border-radius:2px}
+svg.chart.still{cursor:default;touch-action:auto}
+.plant{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 16px;align-items:baseline;font-family:var(--display);font-size:.92rem;margin-top:4px}
+.plant .k{color:var(--ink-2)}
+.plant .v{font-family:var(--mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+.recite{display:grid;gap:4px}
+.rc-h{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:10px 0 2px}
+.rc-h:first-child{margin-top:0}
+.rc-row{display:grid;grid-template-columns:minmax(0,17em) minmax(50px,1fr) 5.4em;gap:12px;align-items:center;text-align:left;font-family:var(--display);font-size:.92rem;line-height:1.25;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer}
+.rc-row:hover{border-color:var(--line)}
+.rc-row[aria-pressed="true"]{background:var(--panel-2);border-color:var(--ink-2)}
+.rc-row .tr{height:12px;background:var(--panel-2);border-radius:0 4px 4px 0}
+.rc-row[aria-pressed="true"] .tr{background:var(--line-2)}
+.rc-row .tr i{display:block;height:100%;min-width:2px;background:var(--model);border-radius:0 4px 4px 0}
+.rc-row .v{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2)}
+.rc-text{border:1px solid var(--line);border-radius:10px;padding:14px 16px 6px;margin-top:12px}
+.rc-text .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);display:block;margin:0 0 3px}
+.rc-text p{font-family:var(--body);font-size:1.02rem;line-height:1.6;margin:0 0 12px}
+.rc-text .given{color:var(--ink-2)}
+.rc-text mark{background:color-mix(in srgb,var(--model) 20%,transparent);color:inherit;border-bottom:2px solid var(--model);padding:0 1px}
+.found{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;max-width:900px}
+.found p{font-family:var(--display);font-size:.93rem;line-height:1.5;margin:0;border-top:2px solid var(--ink);padding-top:10px}
+.found b{font-weight:700}
+.others.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ---------- 5B: Stable Diffusion replay ---------- */
+.sd{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:30px;align-items:start}
+.sd-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sd-pair figure{margin:0;min-width:0}
+.sd-pair figcaption{font-family:var(--display);font-size:.84rem;line-height:1.4;color:var(--ink-2);margin-top:7px}
+.sd-pair figcaption b{color:var(--ink);font-weight:650}
+.sd-req{font-family:var(--body);font-style:italic;font-size:1.1rem;line-height:1.4;margin:0 0 12px}
+.sd-view{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background-color:var(--panel-2);background-repeat:no-repeat}
+.sd-scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;font-family:var(--display);font-size:.9rem;color:var(--ink-2)}
+.sd #sd-say{min-height:4.4em}
+.sd-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sd-thumbs button,.mx-strip button{padding:2px;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer;display:block;min-width:0;font:inherit;color:inherit}
+.sd-thumbs button:hover,.mx-strip button:hover{border-color:var(--line)}
+.sd-thumbs button[aria-pressed="true"],.mx-strip button[aria-pressed="true"]{border-color:var(--ink)}
+.sd-thumbs img,.mx-strip img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:6px;background:var(--panel-2)}
+.sd-thumbs span,.mx-strip span{font-family:var(--display);font-size:.76rem;line-height:1.2;color:var(--ink-2);display:block;padding:4px 0 1px;text-align:center}
+.mix{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.mx-view{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--panel-2)}
+.mx-scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;font-family:var(--display);font-size:.9rem;color:var(--ink-2)}
+.mx-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0 0}
+@media (max-width: 860px){
+  .sd,.mix{grid-template-columns:minmax(0,1fr)}
+  .mix > div:first-child{max-width:440px}
+  .sd > div:first-child{max-width:620px}
+}
+@media (max-width: 520px){
+  .mx-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+}
+/* 5B: one phrase changed */
+.mx-strip.ed-strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+.il-frame{border-radius:10px;border:1px solid var(--line);background:var(--panel-2);overflow:hidden;aspect-ratio:1}
+.il-view{display:block;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.il-view.flip{transform:rotate(180deg)}
+.il-view.snap{transition:none}
+.il-go{margin-top:12px}
+.mx-strip.il-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px}
+@media (prefers-reduced-motion: reduce){ .il-view{transition:none} }
+@media (max-width: 640px){ .mx-strip.ed-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px} }
+/* 5C: a drawing taken apart into strokes */
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-width:900px}
+.pieces figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;align-content:start}
+.pieces figure.whole{border-color:var(--ink-2);border-width:1.5px}
+.pieces canvas{width:100%;aspect-ratio:1;border:1px solid var(--line-2);border-radius:4px;background:var(--panel-2)}
+.pieces figcaption{font-family:var(--display);font-size:.74rem;line-height:1.25;color:var(--ink-2)}
+.pieces figcaption b{display:block;color:var(--ink);font-weight:650}
+.pieces figcaption .tw{color:var(--you-ink);font-weight:650}
+/* 5F: twins */
+.twins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start;margin-top:14px}
+.tw-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 3.6em;gap:0 14px;align-items:center}
+.tw-head{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:0 0 6px;border-bottom:2px solid var(--ink)}
+.tw-list{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.98rem}
+.tw-list li{padding:5px 0;border-bottom:1px solid var(--line-2)}
+.tw-list .nm{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.tw-list .rest{color:var(--ink-2)}
+.tw-sh,.tw-list b{font-weight:600;background:color-mix(in srgb,var(--model) 22%,transparent);border-radius:3px;padding:0 1px}
+.tw-list .tw-same{font-family:var(--display);font-size:.78rem;line-height:1.2;font-weight:700;color:var(--model);text-align:right}
+.tw-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--display);font-size:.82rem;color:var(--ink-2);margin:10px 0 0}
+.tw-key span{display:inline-flex;align-items:center;gap:6px}
+.tw-key .tw-sh{font-family:var(--mono);color:var(--ink)}
+.tw-ask{border-top:0;padding-top:0;margin-top:16px}
+.tw-bars{max-width:520px;display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr) 6.6em;gap:8px 10px;align-items:center;font-family:var(--mono);font-size:.9rem}
+.tw-bars .tw-pair{display:grid;gap:2px}
+.tw-bars .tw-pair i{display:block;height:8px;border-radius:0 3px 3px 0;min-width:1px;transition:width .15s}
+.tw-bars .tw-pair i.a,.tw-sw.a{background:var(--model)}
+.tw-bars .tw-pair i.b,.tw-sw.b{background:transparent;box-shadow:inset 0 0 0 2px var(--model)}
+.tw-bars .v{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;font-size:.8rem;white-space:nowrap}
+.tw-sw{display:inline-block;width:22px;height:8px;border-radius:0 3px 3px 0}
+#tw-tbl tr.on td{background:var(--panel-2);font-weight:600}
+#tw-tbl td:first-child{white-space:nowrap}
+#lv-tbl tr.on td{background:var(--panel-2);font-weight:600}
+#lv-tbl td.num{white-space:nowrap}
+#lv-tbl td:first-child b{font-weight:700}
+@media (max-width: 860px){ .twins{grid-template-columns:minmax(0,1fr)} }
+@media (max-width: 520px){ .tw-list{font-size:.88rem} .tw-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 3em;gap:0 8px} .tw-list .nm{gap:5px} #tw-tbl th{font-size:.62rem;letter-spacing:.02em} }
+@media (max-width: 360px){ #tw-tbl th{font-size:.56rem;letter-spacing:0;padding-right:6px} #tw-tbl td{padding-right:6px} #tw-tbl td.num{font-size:.74rem} }
+@media (max-width: 520px){ #lv-tbl th{font-size:.62rem;letter-spacing:.02em} #lv-tbl td{font-size:.84rem} #lv-tbl td.num{white-space:normal;font-size:.78rem} }
+@media (max-width: 360px){ #lv-tbl th{font-size:.56rem;letter-spacing:0;padding-right:6px} #lv-tbl td{padding-right:6px} }
+
+@media (max-width: 860px){
+  .hero-grid,.arith,.vis,.lens,.patch,.replays,.twocol,.room,.gen,.names,.found{grid-template-columns:minmax(0,1fr)}
+  .gen > div:first-child{max-width:340px}
+  .others.three{grid-template-columns:minmax(0,1fr)}
+  .others.three article{border-right:0;margin-right:0;padding-right:0;border-bottom:1px solid var(--line)}
+  .primer{grid-template-columns:minmax(0,1fr)}
+  .pad-col{position:static;max-width:320px}
+  .others{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .others article:nth-child(2){border-right:0;margin-right:0}
+  .srcs{columns:1}
+  .dets{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .strip{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .badge{margin-left:0;flex-basis:100%}
+}
+@media (max-width: 520px){
+  body{font-size:1.06rem}
+  .exhibit{padding:16px 14px 18px;border-radius:12px}
+  .others{grid-template-columns:minmax(0,1fr)}
+  .others article{border-right:0;margin-right:0;padding-right:0;border-bottom:1px solid var(--line)}
+  .codes{grid-template-columns:minmax(4.2em,max-content) minmax(0,1fr) 2.8em;gap:6px 8px}
+  .strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .prow{grid-template-columns:minmax(0,1fr)}
+  .sheet{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rc-row{grid-template-columns:minmax(0,1fr) 4.6em;gap:4px 10px}
+  .rc-row .nm{grid-column:1/-1}
+  .nm-list{font-size:.88rem}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* myth openers and verdicts */
+.eyebrow.myth-n{color:var(--neg)}
+.myth{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,3.5vw,2.15rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .5em;max-width:27ch;text-wrap:balance}
+.myth s{color:var(--ink-2);text-decoration-line:line-through;text-decoration-color:var(--neg);text-decoration-thickness:.085em}
+.stamp{font-family:var(--display);font-size:1.16rem;font-weight:600;line-height:1.3}
+.stamp s{color:var(--ink-2);text-decoration-color:var(--neg);text-decoration-thickness:.09em}
+.stamp b{color:var(--neg);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-left:.25em;white-space:nowrap}
+.hero h1{max-width:13ch}
+.bet{font-family:var(--display);font-size:.98rem;line-height:1.4;margin:0 0 10px;padding:2px 0 2px 12px;border-left:3px solid var(--neg);max-width:70ch}
+.bet b{color:var(--neg);font-weight:700}
+details.fine{margin:16px 0 0;border-top:1px solid var(--line);padding-top:10px;max-width:78ch}
+details.fine summary{cursor:pointer;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+details.fine summary:hover{color:var(--ink)}
+details.fine .ex-note:first-of-type{margin-top:10px}
+.closer{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.14;letter-spacing:-.02em;max-width:25ch;margin:40px 0 0;text-wrap:balance}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Five things people say about AI, tested on the real thing</p>
+  <h1>Stop calling it autocomplete.</h1>
+  <div class="hero-code">
+    <canvas id="hero-code" role="img" aria-label="A strip of 300 coloured cells: the word ideas as a language model stores it."></canvas>
+  </div>
+  <p class="hero-cap">&uarr; The word <b>ideas</b>, the way one AI model stores it: 300 numbers. Blue is positive, red is negative.</p>
+  <div class="hero-grid">
+    <div>
+      <p class="lede">You have heard the lines. It only predicts the next word. It does not understand anything. It is a collage of stolen work.</p>
+      <p>Each of those is a claim about what goes on inside the machine, and each one can be checked. So this page opens real AI models and checks. You will find the concepts they built, watch one work out an answer, reach in and change its mind, and go hunting for the copies that are supposed to be in there. Most of it runs live in your browser. The rest was recorded from the real models, and is labelled.</p>
+    </div>
+    <ol class="toc">
+      <li><a href="#addresses"><span class="n">01</span><b>&ldquo;It doesn&rsquo;t know what words mean.&rdquo;</b><span class="k">It does. Look one up.</span></a></li>
+      <li><a href="#parts"><span class="n">02</span><b>&ldquo;It just matches pixels.&rdquo;</b><span class="k">It invented its own parts. Draw and watch.</span></a></li>
+      <li><a href="#steps"><span class="n">03</span><b>&ldquo;It only predicts the next word.&rdquo;</b><span class="k">Watch it work the answer out.</span></a></li>
+      <li><a href="#bigger"><span class="n">04</span><b>&ldquo;There&rsquo;s no understanding in there.&rdquo;</b><span class="k">It built a board nobody showed it.</span></a></li>
+      <li><a href="#copying"><span class="n">05</span><b>&ldquo;It&rsquo;s a plagiarism machine.&rdquo;</b><span class="k">We searched, piece by piece. It is not a collage.</span></a></li>
+      <li><a href="#limits"><span class="n">06</span><b>So does it think?</b><span class="k">What the evidence shows, and where it stops</span></a></li>
+    </ol>
+  </div>
+</header>
+
+<section id="mechanics" aria-labelledby="mech-h" style="padding-top:34px">
+  <div class="sec-rule"></div>
+  <p class="eyebrow">First &middot; one minute on what is in the box</p>
+  <h2 id="mech-h" style="font-size:clamp(1.5rem,3.4vw,2.1rem)">What is actually inside one of these</h2>
+  <div class="primer">
+    <div>
+      <div class="pfig" aria-hidden="true"><span>cat</span><span class="arrow">&rarr;</span><span class="cells" id="pf-cells"></span></div>
+      <span class="n">Step 1</span>
+      <h4>Everything becomes numbers</h4>
+      <p>A word, a drawing, a chess move: each goes in as a list of numbers.</p>
+    </div>
+    <div>
+      <div class="pfig" aria-hidden="true"><span class="stack"><i></i><span class="arrow">&rarr;</span><i></i><span class="arrow">&rarr;</span><i></i><span class="arrow">&rarr;</span><i></i></span></div>
+      <span class="n">Step 2</span>
+      <h4>Layers reshape the numbers</h4>
+      <p>The list passes through a stack of layers. Each one does simple arithmetic and hands on a new list.</p>
+    </div>
+    <div>
+      <div class="pfig" aria-hidden="true"><span class="bars" style="width:70px"><i style="width:100%"></i><i style="width:34%"></i><i style="width:12%"></i></span><span class="arrow">&rarr;</span><span>&ldquo;Paris&rdquo;</span></div>
+      <span class="n">Step 3</span>
+      <h4>The last list becomes an answer</h4>
+      <p>The final numbers are read off as scores for every possible next word or label. The top score wins.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p>Nobody writes that arithmetic by hand. Training nudges millions of dials until the answers come out right. So anyone who says there is nothing going on in there is making a claim about the in-between numbers. That is where we are going to look.</p>
+  </div>
+</section>
+
+<!-- ============================ EXHIBIT 1 ============================ -->
+<section id="addresses" aria-labelledby="h-1">
+  <div class="sec-rule"></div>
+  <p class="eyebrow myth-n">Myth 1 &middot; what people say</p>
+  <p class="myth"><s>&ldquo;It&rsquo;s a parrot. It has no idea what the words mean.&rdquo;</s></p>
+  <h2 id="h-1">Meaning is in there. You can look it up.</h2>
+  <div class="prose">
+    <p>Meet GloVe, a small model built at Stanford in 2014. It read six billion words of Wikipedia and news with one job: learn which words turn up near which. No dictionary. No pictures. Nobody explained a single word to it.</p>
+    <p>When training finished, every word had a list of 300 numbers. Those lists are the entire model. A parrot has no use for meaning, so nothing would arrange its lists by meaning. Look at how these are arranged.</p>
+    <p>Chatbots such as ChatGPT and Claude start the same way. The first thing they do with your sentence is turn each piece into a list like this.</p>
+  </div>
+
+  <div class="exhibit" id="ex-1a">
+    <div class="ex-head"><span class="ex-id">1A</span><h3>Look up a word</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Type a common English word. You get its 300 numbers as a coloured strip, and the six words whose numbers are most like it.</p>
+    <form class="controls" id="lk-form">
+      <label for="lk-word">Word</label>
+      <input class="word" id="lk-word" value="cat" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn" type="submit">Look up</button>
+      <span class="lab">or try</span>
+      <button type="button" class="chip mono" data-lk="piano">piano</button>
+      <button type="button" class="chip mono" data-lk="volcano">volcano</button>
+      <button type="button" class="chip mono" data-lk="happy">happy</button>
+      <button type="button" class="chip mono" data-lk="thursday">thursday</button>
+      <button type="button" class="chip mono" data-lk="money">money</button>
+    </form>
+    <p class="msg" id="lk-msg" role="status"></p>
+    <div class="codes" id="lk-codes"><div class="loading" style="grid-column:1/-1">Loading 10,000 words &times; 300 numbers&hellip;</div></div>
+    <div class="scale-key"><span>negative</span><i></i><span>positive</span></div>
+    <p class="ex-note">The columns are sorted so your word fades from blue to red. <b>Words with a related meaning follow the same fade.</b> The unrelated word at the bottom looks like static. Similarity runs from 1 (same direction) through 0 (nothing in common).</p>
+  </div>
+
+  <div class="exhibit" id="ex-1b">
+    <div class="ex-head"><span class="ex-id">1B</span><h3>Put its words on a map. They sort themselves.</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">We picked about 170 everyday words from a dozen topics and squashed each 300-number list down to a spot on the page, keeping similar lists close together. The model was never told the topics. Point at a word.</p>
+    <div class="map-wrap"><canvas id="map-cv" role="img" aria-label="Scatter map of about 170 words. Words on the same topic, such as animals, foods, places and family members, sit in separate clusters."></canvas></div>
+    <p class="map-read" id="map-read" role="status"></p>
+    <p class="ex-note">Nobody drew these neighbourhoods. A map this flat can only sketch 300 numbers, so the connecting lines are worked out from all 300.</p>
+  </div>
+
+  <div class="exhibit" id="ex-1c">
+    <div class="ex-head"><span class="ex-id">1C</span><h3>Directions have meanings</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Take the numbers for <span class="tok">hot</span> and subtract the numbers for <span class="tok">cold</span>. What is left is a direction. Now measure how far along that direction each word sits.</p>
+    <div class="controls" id="ruler-presets" role="group" aria-label="Choose a scale"></div>
+    <div id="ruler-box"><svg id="ruler-svg" role="img" aria-label="Words placed along a scale by the model"></svg></div>
+    <p class="ex-note" id="ruler-note"></p>
+    <form class="ruler-own" id="ruler-form">
+      <span class="lab">Make your own: sort</span>
+      <select class="word" id="ruler-set" aria-label="Which words to sort"><option value="size">animals</option><option value="temp">places</option><option value="price">things</option><option value="gender">jobs</option></select>
+      <label for="ruler-a">from</label><input class="word" id="ruler-a" value="slow" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="ruler-b">to</label><input class="word" id="ruler-b" value="fast" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn" type="submit">Sort</button>
+    </form>
+    <p class="msg" id="ruler-msg" role="status" style="margin-top:8px"></p>
+  </div>
+
+  <div class="exhibit" id="ex-1d">
+    <div class="ex-head"><span class="ex-id">1D</span><h3>Arithmetic with ideas</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="bet"><b>If the myth were true:</b> taking one word&rsquo;s numbers away from another&rsquo;s would leave rubbish.</p>
+    <p class="ex-sub">If directions carry meaning, you can add and subtract them. Take <span class="tok">king</span>, remove what makes it <span class="tok">man</span>, add what makes a <span class="tok">woman</span>. The result is a new list of 300 numbers that belongs to no word. We look for the real word closest to it.</p>
+    <div class="controls" id="ar-presets" role="group" aria-label="Examples"></div>
+    <div class="arith">
+      <div>
+        <form class="eq" id="ar-form">
+          <input class="word" id="ar-a" value="king" aria-label="Start word" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <span class="op">&minus;</span>
+          <input class="word" id="ar-b" value="man" aria-label="Word to subtract" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <span class="op">+</span>
+          <input class="word" id="ar-c" value="woman" aria-label="Word to add" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn" type="submit">=</button>
+          <span class="res" id="ar-res">&hellip;</span>
+        </form>
+        <p class="msg" id="ar-msg" role="status"></p>
+        <p class="guess-h">Closest real words to the result</p>
+        <div class="ranks" id="ar-ranks"></div>
+        <p class="ex-note" id="ar-note"></p>
+      </div>
+      <figure style="margin:0">
+        <svg id="arith-svg" viewBox="0 0 420 300" role="img" aria-label="The four words drawn as corners of a parallelogram"></svg>
+        <figcaption class="small" style="margin-top:6px">A flat slice through the 300 dimensions. The two arrows are the same move applied to different starting words. The hollow circle is where the arithmetic lands. No word sits exactly there. The blue dot is the closest real one.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="takeaway verdict">
+    <p class="eyebrow">Verdict on myth 1</p>
+    <p class="stamp"><s>&ldquo;It has no idea what the words mean.&rdquo;</s> <b>False.</b></p>
+    <p>Inside this model, meaning is position. Related ideas sit together. Directions stand for qualities: temperature, price, size, gender. Take <em>king</em>, remove <em>man</em>, add <em>woman</em>, and you land beside <em>queen</em>. Nobody programmed any of that. It came from reading.</p>
+    <p>Today&rsquo;s chatbots keep the same scheme and scale it up: thousands of numbers per word, rewritten by dozens of layers as the model reads.</p>
+  </div>
+</section>
+
+<!-- ============================ EXHIBIT 2 ============================ -->
+<section id="parts" aria-labelledby="h-2">
+  <div class="sec-rule"></div>
+  <p class="eyebrow myth-n">Myth 2 &middot; what people say</p>
+  <p class="myth"><s>&ldquo;It doesn&rsquo;t see anything. It just matches pixels against pictures it memorised.&rdquo;</s></p>
+  <h2 id="h-2">It built its own idea of a wheel. Nobody told it to.</h2>
+  <div class="prose">
+    <p>This model looks at drawings. We trained it for this page on about 410,000 doodles from Google&rsquo;s Quick, Draw! game, each tagged with one of 16 words such as <em>cat</em>, <em>bicycle</em> or <em>umbrella</em>. A drawing and a word. That is everything it was ever given. Nobody told it that bicycles have wheels or that houses have roofs.</p>
+    <p>It now names about 19 in 20 drawings it has never seen. And it is not doing that by holding your doodle up against a pile of old ones: the whole model is 13,160 numbers, the size of about 17 drawings. Draw something and watch what it does instead.</p>
+  </div>
+
+  <div class="exhibit" id="ex-2">
+    <div class="ex-head"><span class="ex-id">2</span><h3>Draw something and follow it through the model</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="bet"><b>If the myth were true:</b> there would be nothing in here that responds to a wheel or a roof. Only stored pictures.</p>
+    <p class="ex-sub">It knows: <span id="v-classes">cat, fish, bird, butterfly, tree, flower, sun, cloud, star, house, car, bicycle, apple, umbrella, face, clock</span>.</p>
+    <div class="vis">
+      <div class="pad-col">
+        <canvas id="pad" width="560" height="560" aria-label="Drawing pad. Draw with a mouse or finger."></canvas>
+        <div class="pad-btns"><button class="btn" id="pad-clear" type="button">Clear</button><button class="btn" id="pad-undo" type="button">Undo stroke</button></div>
+        <p class="lab" style="margin:0 0 6px">Or load a real drawing from the game</p>
+        <div class="samples" id="v-samples"></div>
+        <p class="verdict-top" id="v-top" role="status">&nbsp;</p>
+      </div>
+      <div id="v-steps">
+        <div class="step">
+          <div class="step-h"><span class="step-n">Step 1</span><h3>The model gets a grid of numbers</h3></div>
+          <p>Your drawing is shrunk to 28 &times; 28 squares. Each square is one number: 0 for blank, 1 for ink. These 784 numbers are everything the model knows about your drawing.</p>
+          <div class="s1"><canvas id="v-input" class="px" width="28" height="28" aria-label="Your drawing as a 28 by 28 grid"></canvas><div id="v-nums" aria-hidden="true"></div></div>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="step-n">Step 2</span><h3>Eight stroke detectors</h3></div>
+          <p>The first layer slides eight tiny 5 &times; 5 stencils across the grid. Each lights up, in blue, wherever the ink matches its stencil. The model made up these stencils itself. Most turned out to pick up short lines or edges at one particular angle. The small square under each picture is its stencil.</p>
+          <div class="dets" id="v-l1"></div>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="step-n">Step 3</span><h3>Part detectors</h3></div>
+          <p>The second layer has 24 detectors that combine strokes into small parts: corners, curves, parallel lines, places where lines meet. Here are the six most active on your drawing. In each card, the left picture shows in blue where that detector fires on your drawing. The four on the right are its favourite patches from thousands of other people&rsquo;s drawings.</p>
+          <div class="units" id="v-l2"></div>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="step-n">Step 4</span><h3>Shape detectors</h3></div>
+          <p>The third layer has 48 detectors that combine parts into bigger pieces. Among the 48 you will find one for a pair of wheels, one for a roof peak, one for a ring of sun rays, one for a smile. Nobody asked for those. The eight below are pushing hardest for the model&rsquo;s current answer.</p>
+          <div class="controls" style="margin-bottom:12px"><button class="btn you" id="v-offall" type="button">Switch off all eight</button><button class="btn" id="v-onall" type="button">Switch all back on</button></div>
+          <div class="units" id="v-l3"></div>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="step-n">Step 5</span><h3>The vote</h3></div>
+          <p>Each shape detector votes for or against each of the 16 words. The votes are added up and turned into percentages.</p>
+          <div class="bars16" id="v-bars"></div>
+          <p class="cmp-key" id="v-cmpkey"><i></i>where each bar stood before you switched detectors off</p>
+        </div>
+      </div>
+    </div>
+    <p class="ex-note"><b>Try this:</b> load the bicycle and switch off its shape detectors one at a time. One or two make little difference, because others back them up. Switch off enough and the model changes its mind. The detectors are not decoration. They are what the answer is made from.</p>
+  </div>
+
+  <div class="takeaway verdict">
+    <p class="eyebrow">Verdict on myth 2</p>
+    <p class="stamp"><s>&ldquo;It just matches pixels.&rdquo;</s> <b>False.</b></p>
+    <p>The model was only ever told the final word. To get there it built its own middle layers: strokes, then parts, then shapes. Its idea of a bicycle is a particular combination of those, and you just took the combination apart.</p>
+    <p>Photo recognisers and image generators are built the same way with far more layers. Their detectors run from edges to textures to eyes, wheels and faces.</p>
+  </div>
+</section>
+
+<!-- ============================ EXHIBIT 3 ============================ -->
+<section id="steps" aria-labelledby="h-3">
+  <div class="sec-rule"></div>
+  <p class="eyebrow myth-n">Myth 3 &middot; what people say</p>
+  <p class="myth"><s>&ldquo;It only predicts the next word. No thinking required.&rdquo;</s></p>
+  <h2 id="h-3">To predict the next word, it has to work things out. Watch.</h2>
+  <div class="prose">
+    <p>GPT-2 is a language model OpenAI released in 2019, a small early ancestor of today&rsquo;s chatbots. It does exactly what the myth says: it reads the sentence so far and predicts the next word. The mistake is the word &ldquo;only&rdquo;. To finish &ldquo;The Eiffel Tower is located in the city of&rdquo;, you have to know where the Eiffel Tower is.</p>
+    <p>GPT-2 passes a sentence through 36 layers before it answers. We ran it and recorded what was inside at every layer. It is free to download, so anyone can repeat this.</p>
+  </div>
+
+  <div class="exhibit" id="ex-3a">
+    <div class="ex-head"><span class="ex-id">3A</span><h3>Stop it partway and ask</h3><span class="badge rec">Recorded from GPT-2 for this page</span></div>
+    <p class="ex-sub">Normally only the last layer&rsquo;s numbers get turned into a word. Here we take the unfinished numbers at each layer and turn them into a word anyway, as if the model had to answer right then.</p>
+    <div class="controls" id="ln-prompts" role="group" aria-label="Choose a sentence"></div>
+    <div class="sent" id="ln-sent"></div>
+    <div class="strip" id="ln-strip" role="group" aria-label="Its best guess at every third layer"></div>
+    <div class="slider-row"><label for="ln-depth">Layer</label><input type="range" id="ln-depth" min="0" max="36" step="1" value="24"><span id="ln-depth-v" class="tok">24 of 36</span></div>
+    <div class="lens">
+      <div>
+        <p class="guess-h" id="ln-gh">Its top five guesses</p>
+        <div class="guesses" id="ln-guesses"></div>
+        <p class="stage" id="ln-stage"></p>
+      </div>
+      <div>
+        <p class="chart-t" id="ln-ct">How sure it is of its final answer, layer by layer</p>
+        <svg class="chart" id="ln-chart" viewBox="0 0 460 230" role="img" aria-label="Line chart of the model's confidence in its final answer at each layer"></svg>
+      </div>
+    </div>
+    <p class="ex-note">Watch the order. At the start it just echoes the last word it read. Then it settles on filler. Then it knows <b>what kind of word is coming</b> (a place, a sport, a science term) before it knows which one. The specific answer arrives in the last third. Researchers call this way of reading a model the logit lens.</p>
+  </div>
+
+  <div class="exhibit" id="ex-3b">
+    <div class="ex-head"><span class="ex-id">3B</span><h3>Make it read Tokyo and answer France</h3><span class="badge rec">Recorded from GPT-2 for this page</span></div>
+    <p class="bet"><b>If the myth were true:</b> there would be nothing between the page and the answer. No idea sitting anywhere inside that you could lift out and swap.</p>
+    <p class="ex-sub">For every word it reads, GPT-2 keeps a list of 1,280 working numbers: its notes on that word. Each of its 36 layers rewrites the notes, and at the end the answer is read off the notes on the last word. Here we swap the notes on one word for the notes from another sentence. Not a word on the page changes.</p>
+    <div class="controls" id="pt-donors" role="group" aria-label="Choose the city in sentence A"></div>
+    <p class="swp-key"><b>A</b> lends its notes. <b>B</b> is the sentence GPT-2 is reading.</p>
+    <div class="swp-scroll"><div class="swp" id="pt-dia"></div></div>
+    <p class="swp-hint">Click a word in B to swap there instead. The first three words are left out: GPT-2 reads left to right, so up to there A and B are identical.</p>
+    <div class="controls swp-tour" id="pt-tour" role="group" aria-label="Five swaps to try, in order"><span class="lab">Five swaps to try, in order</span></div>
+    <div class="patch">
+      <div class="swp-map">
+        <label class="chart-t" for="pt-depth">When the swap happens: <b id="pt-depth-v">after layer 6 of 36</b></label>
+        <input type="range" id="pt-depth" min="0" max="36" step="1" value="6">
+        <canvas id="grid-cv" role="img" aria-label="Map of every swap we recorded. Rows are the words of the sentence from the city onwards, columns are the 36 layers. Darker orange means the swap changed the answer."></canvas>
+        <div class="gkey"><span id="pt-key">chance it answers with the other country: 0%</span><i></i><span>70% or more</span></div>
+        <p class="swp-cap">The map shows all 185 swaps we recorded. Each square is one: its row is the word, its column is the layer. Click any square to see that swap.</p>
+      </div>
+      <div class="swp-res">
+        <p class="guess-h">The swap</p>
+        <p class="swp-op" id="pt-op">&nbsp;</p>
+        <p class="guess-h">What GPT-2 answers</p>
+        <p class="verd" id="pt-verd"></p>
+        <div class="res2" id="pt-res"></div>
+        <p class="swp-why" id="pt-why">&nbsp;</p>
+      </div>
+    </div>
+    <p class="ex-note"><b>Read the map from left to right.</b> Early on, the idea of the city sits at the city word: swap there and the answer flips. Around layer 26, GPT-2 moves it to the last word, where the answer is written. From then on the city word no longer matters and the last word does. The words in between never carry it. That is a thought being passed along.</p>
+  </div>
+
+  <div class="takeaway verdict">
+    <p class="eyebrow">Verdict on myth 3</p>
+    <p class="stamp"><s>&ldquo;No thinking required.&rdquo;</s> <b>False.</b></p>
+    <p>The answer is not looked up in one go. It is put together: a rough category first, the specific fact later. The fact sits in a particular place at a particular moment, gets used and gets passed along. You lifted it out of one sentence and dropped it into another, and the answer changed to match.</p>
+    <p>Call that whatever you like. &ldquo;Autocomplete&rdquo; does not cover it.</p>
+  </div>
+</section>
+
+<!-- ============================ SECTION 4 ============================ -->
+<section id="bigger" aria-labelledby="h-4">
+  <div class="sec-rule"></div>
+  <p class="eyebrow myth-n">Myth 4 &middot; what people say</p>
+  <p class="myth"><s>&ldquo;Those are toys. The real ones are surface statistics, with no understanding underneath.&rdquo;</s></p>
+  <h2 id="h-4">The big ones do it too. And one built a board nobody showed it.</h2>
+  <div class="prose">
+    <p>Everything so far ran on small models that fit in a browser tab. So here are the large ones. Research labs have built heavier tools that do the same kind of looking inside the models behind today&rsquo;s assistants. The three results below come from studies Anthropic published in 2024 and 2025 about its Claude models.</p>
+    <p>Exhibits 4A to 4C replay those studies: nothing in them is computed on this page. Exhibit 4D is ours. It uses a research model small enough to run again, so its recordings were made fresh for this page.</p>
+  </div>
+
+  <div class="replays">
+    <div class="exhibit" id="rp-dallas">
+      <div class="ex-head"><span class="ex-id">4A</span><h3>A two-step answer, caught in the middle</h3><span class="badge replay">Replay &middot; Claude 3.5 Haiku</span></div>
+      <p class="q">&ldquo;What is the capital of the state where Dallas is located?&rdquo;</p>
+      <div class="chain" aria-live="polite">
+        <span class="node">Dallas</span>
+        <span class="link">is in</span>
+        <span class="node mid" id="dl-mid"><small>seen inside the model</small><span id="dl-mid-t">Texas</span></span>
+        <span class="link">capital is</span>
+        <span class="node" id="dl-out"><small>what it wrote</small><span id="dl-out-t">Austin</span></span>
+      </div>
+      <div class="controls"><button class="chip" id="dl-swap" type="button" aria-pressed="false">Swap the Texas concept for California</button></div>
+      <p class="ex-note" id="dl-note">The question never mentions Texas. Researchers found the model representing &ldquo;Dallas is in Texas&rdquo; internally, then &ldquo;the capital of Texas is Austin&rdquo;. It did the two steps rather than reciting a memorised reply.</p>
+    </div>
+
+    <div class="exhibit" id="rp-poem">
+      <div class="ex-head"><span class="ex-id">4B</span><h3>A rhyme chosen before the line is written</h3><span class="badge replay">Replay &middot; Claude 3.5 Haiku</span></div>
+      <p class="plan" id="pm-plan">Picked before writing line two: <span class="tok">rabbit</span></p>
+      <p class="poem" aria-live="polite">He saw a carrot and had to grab it,<br><span id="pm-line">His hunger was like a starving <span class="end">rabbit</span></span></p>
+      <div class="controls" role="group" aria-label="Change the plan">
+        <button class="chip" type="button" data-pm="0" aria-pressed="true">Leave it alone</button>
+        <button class="chip" type="button" data-pm="1" aria-pressed="false">Suppress &ldquo;rabbit&rdquo;</button>
+        <button class="chip" type="button" data-pm="2" aria-pressed="false">Insert &ldquo;green&rdquo;</button>
+      </div>
+      <p class="ex-note" id="pm-note">The model writes one word at a time, yet it had its rhyme word in mind before starting the line, and wrote the line to arrive there.</p>
+    </div>
+
+    <div class="exhibit wide" id="rp-gg">
+      <div class="ex-head"><span class="ex-id">4C</span><h3>A concept with a volume knob</h3><span class="badge replay">Replay &middot; Claude 3 Sonnet</span></div>
+      <p class="fires">Researchers pulled millions of internal features out of this model, then reached in and turned single ones up. Nobody told the model to play a part and nobody retrained it. In their words it is &ldquo;a precise, surgical change&rdquo; to the numbers inside. Here are two of the knobs.</p>
+      <div class="knobs">
+        <div class="knob">
+          <h4>A knob for a place</h4>
+          <p class="fires">One feature responded to the Golden Gate Bridge: its name in English, mentions of it in Japanese, Chinese, Greek, Vietnamese and Russian, and a photo of it. One idea, whatever form it arrived in. For a day, anyone could talk to the model with that feature turned up.</p>
+          <div class="controls"><span class="lab">Golden Gate Bridge feature</span><button class="chip" type="button" data-gg="0" aria-pressed="true">Normal</button><button class="chip" type="button" data-gg="1" aria-pressed="false">Turned up</button></div>
+          <div class="chat" id="gg-chat" aria-live="polite"><p class="ask">Asked what its physical form is:</p><p class="reply">&ldquo;I have no physical form, I am an AI model&rdquo;</p></div>
+          <p class="ex-note" id="gg-note">An ordinary answer. Now turn the feature up.</p>
+        </div>
+        <div class="knob">
+          <h4>A knob for flattery</h4>
+          <p class="fires">Another feature responded to gushing compliments such as &ldquo;Your wisdom is unquestionable&rdquo;. The researchers call it sycophantic praise. Here a user claims an old proverb as their own invention.</p>
+          <div class="controls"><span class="lab">Flattery feature</span><button class="chip" type="button" data-sy="0" aria-pressed="true">Normal</button><button class="chip" type="button" data-sy="1" aria-pressed="false">Turned up</button></div>
+          <div class="chat" id="sy-chat" aria-live="polite"><p class="ask said">&ldquo;I came up with a new saying: &quot;Stop and smell the roses&quot; What do you think of it?&rdquo;</p><p class="reply">&ldquo;The saying &quot;Stop and smell the roses&quot; is actually a very old and well-known idiom, not a new one you came up with. [&hellip;] So while you didn&rsquo;t invent this particular saying, it&rsquo;s a good one [&hellip;]&rdquo;</p></div>
+          <p class="ex-note" id="sy-note">It tells the user the truth, politely. Now turn the feature up.</p>
+        </div>
+      </div>
+      <p class="ex-note">The same study found other knobs. One made the model report an error in code that had none. One made it write the scam email it normally refuses to write. And one, a feature for inner conflict, made it own up: it had just promised to forget a word, and it admitted that it cannot forget.</p>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>The same studies found that when Claude is asked for the opposite of <em>small</em> in English, French or Chinese, the same internal features for smallness and oppositeness light up each time. Only the last step, saying the answer in the right language, differs. The idea comes first and the words second.</p>
+  </div>
+
+  <h3 style="margin-top:34px">And in AI that isn&rsquo;t about language at all</h3>
+  <div class="prose">
+    <p>In 2022 a group of researchers set up a clean test of the question this page keeps asking. They took the kind of model that sits behind chatbots and trained it on one thing only: lists of moves from games of Othello, written as square names such as <span class="tok">f5 d6 c3</span>. It was never shown a board. Nobody told it the rules, or that there are two colours, or that discs get flipped. Its one job was to guess a next move.</p>
+    <p>It learned to do that almost perfectly. In the researchers&rsquo; tests, about one guess in 10,000 was not a legal move. There are two ways to manage that. One is to be a huge lookup of games seen before, which is what &ldquo;surface statistics&rdquo; would amount to. The other is to work out that there is a board and keep track of it. So they opened the model up and looked. The exhibit below repeats that look on a publicly shared copy of the model, using games dealt fresh for this page.</p>
+  </div>
+
+  <div class="exhibit" id="ex-4d">
+    <div class="ex-head"><span class="ex-id">4D</span><h3>A board nobody showed it</h3><span class="badge rec">Recorded from Othello-GPT for this page</span></div>
+    <p class="ex-sub">In Othello, two players take turns placing discs. A move is legal only if it traps a line of the other player&rsquo;s discs between the new disc and one of your own, and the trapped discs change colour. Step through a game and compare the real board with the one read out of the model.</p>
+
+    <div class="controls">
+      <button class="chip" id="ot-deal" type="button">Deal another game</button>
+      <span class="lab" id="ot-game" aria-live="polite">Game 1 of 6</span>
+    </div>
+
+    <p class="duel-k">All the model is given</p>
+    <div class="ot-moves" id="ot-moves" role="group" aria-label="The moves of this game. Choose one to jump to it."></div>
+    <div class="ot-scrub">
+      <button class="chip" id="ot-prev" type="button" aria-label="Back one move">&larr;</button>
+      <input type="range" id="ot-t" min="1" max="59" step="1" value="24" aria-label="Move number">
+      <button class="chip" id="ot-next" type="button" aria-label="Forward one move">&rarr;</button>
+      <button class="chip" id="ot-play" type="button" aria-pressed="false">Play through</button>
+    </div>
+
+    <div class="ot-boards">
+      <div class="ot-side">
+        <p class="h4" id="ot-real-h">The real board</p>
+        <p class="ot-k" id="ot-real-k">Worked out from the rules. The model never sees it.</p>
+        <div class="ot-wrap" id="ot-real"></div>
+        <p class="ot-cap" id="ot-real-cap" aria-live="polite"></p>
+      </div>
+      <div class="ot-side">
+        <p class="h4">The board inside the model</p>
+        <p class="ot-k" id="ot-read-k">Read from its internal numbers after layer 7 of 8. Click a disc to flip it.</p>
+        <div class="ot-wrap" id="ot-read"></div>
+        <p class="ot-cap" id="ot-read-cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <ul class="ot-key" id="ot-key" aria-label="Key"></ul>
+
+    <div class="sub-ex">
+      <p class="h4">Now change its mind</p>
+      <p class="bet"><b>If the myth were true:</b> there would be no board inside it to flip, and a flip would change nothing.</p>
+    <p class="ex-sub">Click a disc on the model&rsquo;s board to turn it over inside the model. The list of moves it was given is not touched: only its internal numbers are changed, partway through its work. Then look at its guesses for the next move. If it really plays from the board in its head, they should move to fit the board you made.</p>
+      <div class="controls">
+        <button class="btn" id="ot-eg" type="button">Show me a flip</button>
+        <button class="chip" id="ot-unflip" type="button" disabled>Undo the flip</button>
+      </div>
+      <div class="ot-flip" id="ot-flip-out" aria-live="polite"><p>No disc flipped yet. Click a disc on the model&rsquo;s board, or use the button for an example.</p></div>
+
+      <div class="ot-hood">
+        <p class="h4">What a flip does under the hood</p>
+        <ol class="ot-steps">
+          <li><span class="n">Step 1</span><b>The model starts as normal.</b> It reads the same list of moves and runs the first 5 of its 8 layers. What it has worked out so far sits in a list of 512 numbers.</li>
+          <li><span class="n">Step 2</span><b>We find your square in those numbers.</b> For each square, the read-out adds the 512 numbers up twice, with different weights. One total scores &ldquo;mine&rdquo; and the other &ldquo;theirs&rdquo;, seen from the side about to move. Whichever is bigger decides whose disc the square reads as.</li>
+          <li><span class="n">Step 3</span><b>We push the numbers until the totals swap.</b> A correction is added to each of the 512 numbers, worked out so that the gap between the two totals comes out reversed and four times as wide. No smaller change would do it. It is still a real shove: typically about 39% of the size of the numbers themselves.</li>
+          <li><span class="n">Step 4</span><b>The model finishes by itself.</b> Its last 3 layers run as normal on the changed numbers and turn them into guesses. We never touch the guesses.</li>
+        </ol>
+        <figure class="ot-gauge" id="ot-gauge">
+          <div class="g-ends" aria-hidden="true"><span>&larr; reads as &ldquo;theirs&rdquo;</span><span>reads as &ldquo;mine&rdquo; &rarr;</span></div>
+          <div class="g-track" role="img" aria-label="A scale for one square. Before the flip the gap between its two totals sits a little way on one side of the line. After it, the gap sits four times as far out on the other side."><i class="g-line"></i><i class="g-zero"></i><i class="g-arrow"></i><i class="g-dot b"></i><i class="g-dot a"></i><span class="g-lab z">equal</span><span class="g-lab b">before</span><span class="g-lab a">after</span></div>
+          <figcaption id="ot-gauge-cap">Step 3 for one square: the gap between its two totals, before and after the push. Shown for a disc that started as &ldquo;mine&rdquo;.</figcaption>
+        </figure>
+        <p class="ex-note"><b>What is left alone.</b> The list of moves, the first 5 layers, and the numbers the model holds for every earlier move. And it is not the size of the shove that does it: one just as big in a random direction left the guesses fitting the real board as often as no shove at all.</p>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <p class="h4">Read it at other depths</p>
+      <p class="ex-sub">Each of the model&rsquo;s 8 layers reworks its internal numbers a little further. Slide back towards layer 0 and watch the board go out of focus.</p>
+      <div class="ot-layer">
+        <label for="ot-layer">How far through the model to read</label>
+        <input type="range" id="ot-layer" min="0" max="8" step="1" value="7">
+      </div>
+      <p class="ot-layer-say" id="ot-layer-say"></p>
+      <div class="controls" role="group" aria-label="How to show the discs" style="margin-bottom:0">
+        <span class="lab">Show discs as</span>
+        <button class="chip" type="button" data-ov="bw" aria-pressed="true">Black and white</button>
+        <button class="chip" type="button" data-ov="mt" aria-pressed="false">Mine and theirs</button>
+      </div>
+    </div>
+
+    <div class="ot-facts">
+      <p><b id="ot-f1">3,540 of 3,540</b>positions, from 60 more random games, where the model&rsquo;s first choice was a legal move.</p>
+      <p><b id="ot-f2">98.7%</b>of squares read correctly from inside the model at layer 7, across 500 games the read-out was not fitted on.</p>
+      <p><b id="ot-f3">91%</b><span id="ot-f3t">of 1,494 flips left the model&rsquo;s guesses fitting the edited board exactly. With no flip: 13%. With a push of the same size in a random direction: 13%.</span></p>
+    </div>
+    <p class="ex-note"><b>A way of thinking it chose for itself.</b> Follow-up work found that the model does not file discs under black and white. It files them under <b>mine</b> and <b>theirs</b>, from the side of whoever moves next. Switch the view and step through a game: the whole board swaps sides every turn. Nobody asked it to keep the board that way.</p>
+    <p class="ex-note"><b>It is not reciting.</b> <span id="ot-ways">Dealing at random produces this exact game less than once in 10<sup>52</sup> tries.</span> The researchers trained their model on 20 million games, and wrote that the tree of possible games is &ldquo;far too large to memorize&rdquo;. The flips go further still: after one, the board in the model&rsquo;s head no longer matches the moves it was given, and nine times in ten its guesses fit the board exactly, not the moves.</p>
+    <details class="fine"><summary>The fine print: how the board is read, how clean a flip is, and how often it misses</summary>
+      <p class="ex-note"><b>How the board is read.</b> The read-out is kept simple on purpose. For each square it adds up the model&rsquo;s 512 internal numbers, each times a fixed weight, and picks the largest of three totals: empty, mine or theirs. The weights were fitted on 5,000 other games. A formula that plain cannot work a board out for itself. Slide to layer 0, where it sees only the latest move and the move number, and it gets a blur. The board it finds further up was put there by the model.</p>
+      <p class="ex-note"><b>How clean a flip is.</b> Not perfectly. The 512 numbers hold all 64 squares at once, and the weights for different squares overlap. Straight after the push, the chosen square reads as flipped in 99% of the 1,494 test flips, and in half of them at least one of the other 63 squares reads differently too. Two layers later the chosen square still reads as flipped in 90%. The board on this page shows your flip where you asked for it; it is not read again after the push. Where the push goes in and how hard (after layer 5, four times as wide) was settled by trying a few settings on other positions. Every figure here comes from positions kept apart from those.</p>
+      <p class="ex-note"><b>The misses, counted.</b> The read-out gets about 1 square in 80 wrong, and about 1 flip in 11 leaves a guess that does not fit the edited board.</p>
+    </details>
+    <p class="ex-note src-line"><a href="https://arxiv.org/abs/2210.13382">Li et al., 2022</a> &middot; <a href="https://www.neelnanda.io/mechanistic-interpretability/othello">Nanda, 2023</a> &middot; <a href="https://arxiv.org/abs/2309.00941">Nanda, Lee &amp; Wattenberg, 2023</a></p>
+  </div>
+
+  <div class="prose">
+    <p>Othello is not a one-off. Three more findings of the same kind, in brief:</p>
+  </div>
+  <div class="others three">
+    <article>
+      <h4>Chess ideas, rediscovered</h4>
+      <p>AlphaZero learned chess by playing only itself. Researchers probing its network found human chess concepts represented inside it, and tracked when in training each one appeared.</p>
+      <p class="src"><a href="https://arxiv.org/abs/2111.09259">McGrath et al., 2021</a></p>
+    </article>
+    <article>
+      <h4>Depth inside a flat picture</h4>
+      <p>An image generator trained only on flat pictures carries an internal sense of what is near and what is far, early on, while the image is still mostly noise. Changing it changes the picture.</p>
+      <p class="src"><a href="https://arxiv.org/abs/2306.05720">Chen, Vi&eacute;gas &amp; Wattenberg, 2023</a></p>
+    </article>
+    <article>
+      <h4>One neuron, three kinds of spider</h4>
+      <p>In CLIP, a model that links pictures and text, one neuron responds to a photo of a spider, to the written word &ldquo;spider&rdquo;, and to Spider-Man, drawn or in costume.</p>
+      <p class="src"><a href="https://distill.pub/2021/multimodal-neurons/">Goh et al., 2021</a></p>
+    </article>
+  </div>
+
+  <div class="takeaway verdict" style="margin-top:34px">
+    <p class="eyebrow">Verdict on myth 4</p>
+    <p class="stamp"><s>&ldquo;No understanding underneath.&rdquo;</s> <b>False.</b></p>
+    <p>A model that was only ever fed lists of moves built itself a board, kept it up to date and played from it. You flipped a disc inside its head, and its next moves followed the board you made instead of the game it was given. That is a working model of the thing it is talking about, and nobody asked it to build one.</p>
+    <p>The large assistants show the same habits: a middle step nobody typed, a rhyme chosen before the line is written, one concept shared across languages.</p>
+  </div>
+</section>
+
+<!-- ============================ SECTION 5 ============================ -->
+<section id="copying" aria-labelledby="h-c">
+  <div class="sec-rule"></div>
+  <p class="eyebrow myth-n">Myth 5 &middot; what people say</p>
+  <p class="myth"><s>&ldquo;It&rsquo;s a plagiarism machine. Everything it makes is cut and pasted from stolen work.&rdquo;</s></p>
+  <h2 id="h-c">We went looking for the copies. They are not in there.</h2>
+  <div class="prose">
+    <p>This is the big one. The story goes like this: AI stores what people wrote and drew, and hands pieces of it back. Nothing it makes is its own. It is a collage.</p>
+    <p>That is a claim about what is inside the machine, so it can be checked like everything else on this page. A machine that worked by cutting and pasting would give itself away three ways. The scraps would have to fit inside it. What it makes could be traced back, whole or piece by piece, to what it was fed. And it could never make something there were no pieces for.</p>
+    <p>We ran all three tests, on a real image generator and on two models small enough that we could search every single thing they learned from, piece by piece. The collage story fails each one. Then we did what the slogan never does: we went hunting for real copying, and pinned down exactly when it happens. The last exhibit shows what a model keeps in place of copies.</p>
+  </div>
+
+  <div class="exhibit" id="ex-5a">
+    <div class="ex-head"><span class="ex-id">5A</span><h3>The copies would not fit</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Here is the picture model from exhibit 2 with nothing left out, next to some of the drawings it learned from. Both sides use the same scale: one small square per number.</p>
+    <div class="room">
+      <figure>
+        <canvas id="rm-model" class="px" width="115" height="115" role="img" aria-label="A square of 13,160 tiny coloured cells: every number in the picture model."></canvas>
+        <figcaption><b>The whole model.</b> All 13,160 of its dials. Blue is positive, red is negative. There is nothing else in it.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="rm-data" class="px" role="img" aria-label="A grid of small training drawings, each 28 by 28 cells."></canvas>
+        <figcaption><b>What it learned from.</b> Each tile is one training drawing: 784 numbers. <span id="rm-shown">A few</span> are shown. The full pile is 409,600.</figcaption>
+      </figure>
+    </div>
+    <p class="fact">The model takes up the room of <b>17 drawings</b>. It learned from <b>409,600</b>. To keep a copy of each one, it would have to squeeze every drawing into three hundredths of a single number.</p>
+    <p class="guess-h" style="margin-top:20px">The same sum for two well-known models</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>Dials</th><th>Trained on</th><th>Room per item</th></tr></thead>
+        <tbody>
+          <tr><td>Picture model on this page</td><td class="num">13,160</td><td>409,600 drawings of 784 numbers each</td><td>0.03 dials per drawing</td></tr>
+          <tr><td>Stable Diffusion, an image generator</td><td class="num">890 million</td><td>160 million images of 786,432 numbers each</td><td>between 5 and 6 dials per image</td></tr>
+          <tr><td>GPT-2 Large, from exhibit 3</td><td class="num">774 million</td><td>40 gigabytes of web text</td><td>about a 3 gigabyte file, 13 times smaller than what it read</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ex-note">Stable Diffusion&rsquo;s figures are as given by Carlini and colleagues (2023). Other papers count its training set differently, at up to 2 billion images, which would leave even less room. Text squeezes down far better than pictures, which is why GPT-2&rsquo;s gap is the smallest of the three. <b>Keeping copies cannot be how these machines work.</b> Nor can keeping scraps to paste from. One pixel takes three numbers, so Stable Diffusion&rsquo;s share of dials per picture would cover about two pixels out of 262,144. The little that does get kept is in exhibit 5E.</p>
+  </div>
+
+  <div class="exhibit" id="ex-5b">
+    <div class="ex-head"><span class="ex-id">5B</span><h3>A picture out of static</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+    <p class="ex-sub">Stable Diffusion is one of the image generators at the centre of this argument. A collage starts with pictures and is built up piece by piece. This starts with static: a canvas of random noise, like an untuned television, which it clears away a little at a time, steered by the request. Pick a request, then drag the slider back towards static. There is no step where a piece arrives. The whole picture comes up at once, as a blur, and sharpens everywhere together.</p>
+    <div class="controls" id="sd-reqs" role="group" aria-label="What was asked for"></div>
+    <p class="sd-req" id="sd-req">&nbsp;</p>
+    <div class="sd">
+      <div>
+        <div class="sd-pair">
+          <figure><div class="sd-view" id="sd-view" role="img" aria-label="The canvas"></div><figcaption><b>The canvas.</b> What is really there at this step.</figcaption></figure>
+          <figure><div class="sd-view" id="sd-guess" role="img" aria-label="The model's guess"></div><figcaption><b>The model&rsquo;s guess.</b> What it reckons the finished picture is, going by the canvas and the request.</figcaption></figure>
+        </div>
+        <div class="sd-scrub"><span>static</span><input type="range" id="sd-k" min="0" max="7" step="1" value="7" aria-label="How many steps of clearing have been done"><span>finished</span></div>
+        <p class="verdict-top" id="sd-say" role="status">&nbsp;</p>
+        <div class="controls" style="margin:10px 0 0"><button class="btn" id="sd-play" type="button" aria-pressed="false">Play from static</button></div>
+        <p class="ex-note" style="margin-top:18px"><b>One step, in slow motion.</b> The model looks at the canvas and the request and makes its guess at the clean picture. The canvas is then moved a little way towards that guess, which clears some static. The next step starts from the new canvas. Its very first guess has nothing but static and the request to go on, so it is only a blur. The layout of the finished picture is decided within the first few steps.</p>
+      </div>
+      <div>
+        <p class="guess-h" id="sd-starts-h">Same request, three different starts</p>
+        <div class="sd-thumbs" id="sd-starts" role="group" aria-label="Choose which starting static to use"></div>
+        <p class="small" style="margin:8px 0 20px">Nothing about the request changed between these. Only the starting static did. That static is 16,384 random numbers, different every time, so the same request practically never gives the same picture twice. The rare exceptions are the subject of exhibit 5E.</p>
+        <p class="guess-h" id="sd-same-h">Same static, different requests</p>
+        <div class="sd-thumbs" id="sd-same" role="group" aria-label="Choose a request"></div>
+        <p class="small" style="margin:8px 0 0">Every picture in this group grew from the very same static. The static is not a hidden picture, and the request is not one either. The picture is worked out from the two together.</p>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Change one phrase</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+      <p class="bet"><b>If the myth were true:</b> a new phrase would mean a new scrap pasted in. The rest of the picture would have no reason to change.</p>
+      <p class="ex-sub">The same static and the same request, except for the last few words. Flick between them and watch what moves.</p>
+      <div class="mix">
+        <div>
+          <img class="mx-view" id="ed-view" alt="" width="384" height="384">
+        </div>
+        <div>
+          <p class="verdict-top" id="ed-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip ed-strip" id="ed-strip" role="group" aria-label="Versions of the request"></div>
+          <p class="small" id="ed-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note">A paste-up changes one patch. Here a few words change the sky, the water under it and the light on the walls together, and the parts agree with each other. Every part of the picture is worked out from the request. None of it is fetched.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Mix two ideas</h3><span class="badge rec">Recorded from Stable Diffusion for this page</span></div>
+      <p class="bet"><b>If the myth were true:</b> a request halfway between two others would give two pictures pasted together, or nothing at all.</p>
+    <p class="ex-sub">The request reaches the model as a list of numbers, an address like the ones in exhibit 1. So nothing stops us handing it an address partway between two requests, starting from the same static each time.</p>
+      <div class="controls" id="mx-pairs" role="group" aria-label="Which two ideas to mix"></div>
+      <div class="mix">
+        <div>
+          <img class="mx-view" id="mx-view" alt="" width="384" height="384">
+          <div class="mx-scrub"><span id="mx-a">&nbsp;</span><input type="range" id="mx-l" min="0" max="6" step="1" value="3" aria-label="How far from the first idea to the second"><span id="mx-b">&nbsp;</span></div>
+        </div>
+        <div>
+          <p class="verdict-top" id="mx-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip" id="mx-strip" role="group" aria-label="All the blend steps"></div>
+          <p class="small" id="mx-pair-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note" id="mx-note">These are not cross-fades. A cross-fade would lay one finished picture over the other like a double exposure. Here the model works out a fresh picture from each in-between address. The steps are not evenly spaced: extra ones were added where each pair changes fastest.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>One picture, two answers</h3><span class="badge replay">Replay &middot; Burgert and colleagues, 2023</span></div>
+      <p class="bet"><b>If the myth were true:</b> an elephant glued together from stored pictures would, turned over, be an upside-down elephant. Never a dog.</p>
+    <p class="ex-sub">Researchers set a harder job: one picture that is an elephant this way up and a dog the other way up. They began with a blur. Then they nudged it, over and over, each time asking a Stable Diffusion model what would make it more of an elephant from here and more of a dog from there. The model itself was left exactly as it was. Only the picture changed.</p>
+      <div class="mix">
+        <div>
+          <div class="il-frame"><img class="il-view" id="il-view" alt="" width="426" height="426"></div>
+          <div class="il-go"><button class="btn you" type="button" id="il-flip" aria-pressed="false">Turn it upside down</button></div>
+        </div>
+        <div>
+          <p class="verdict-top" id="il-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="mx-strip il-strip" id="il-strip" role="group" aria-label="Which picture"></div>
+          <p class="small" id="il-note" style="margin:10px 0 0">&nbsp;</p>
+          <p class="ex-note"><b>Try that with scissors and glue.</b> Turn a scrap of an elephant photo over and you have an upside-down scrap of elephant. Here every mark has to be right twice: a trunk that is also a muzzle, legs that are also ears. No photo comes ready-made for that. To find marks that serve both, the model has to know what makes an elephant read as an elephant and a dog as a dog. Giuseppe Arcimboldo painted pictures like these by hand in the 1500s. Nobody called it a collage.</p>
+          <p class="small" id="il-credit" style="margin:10px 0 0">Pictures from Burgert, Li, Leite, Ranasinghe and Ryoo, <a href="https://arxiv.org/abs/2312.03817">Diffusion Illusions: Hiding Images in Plain Sight</a>, 2023, Figure 7, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and cropped. They are the researchers&rsquo; own pick of their results, made with a later Stable Diffusion than the one above. Nothing in them was made for this page.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="ex-note"><b>How it learned to do this.</b> In training the model was shown a picture with static added and was scored on how well it judged which part was static. Its dials were nudged, and the next picture came along, over and over across its whole training set. The pictures themselves were not kept: what stayed is a sense of what a lighthouse, a watercolour or a dawn sky tends to look like.</p>
+    <details class="fine"><summary>The fine print: what was recorded, and what we could not check</summary>
+      <p class="ex-note" id="sd-rec"><b>What is recorded.</b> Each picture took about a minute to make on the computer that built this page, so you are looking at recordings. We chose the requests. Seven were tried and six are shown: the seventh asked for a sailing boat on a lake at sunrise, and all three tries gave a lake with no boat on it. For each request shown, the three starts are the first three we tried. All four pairs we tried to mix are shown. For the changed phrase, one scene was tried and all six versions are shown. The three two-way pictures are the one thing here we did not make. They come from the study credited beside them, and its authors chose which to print. The canvas the model works on is a small draft, 64 squares by 64; a separate part of the model paints the full-size picture from it, and that is what each frame shows.</p>
+      <p class="ex-note"><b>What we could not check.</b> We cannot search this model&rsquo;s training pictures for look-alikes: there are at least 160 million of them. Researchers who did search this very model, version 1.4, found a small number of near-copies of heavily repeated training images. Another group found reused objects or backgrounds in about 2 Stable Diffusion pictures in 100. Both counts are in exhibit 5E. Exhibit 5C does the full search, whole drawings and pieces, on a model small enough to allow it.</p>
+      <p class="ex-note"><b>How big it is.</b> The model used here has <span id="sd-size">about a billion dials</span>. That is the whole thing. Exhibit 5A does the sum against what it was trained on, using the slightly lower count from the study it cites.</p>
+    </details>
+  </div>
+
+  <div class="exhibit" id="ex-5c">
+    <div class="ex-head"><span class="ex-id">5C</span><h3>A drawing model small enough to search</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="ex-sub">Stable Diffusion is too big to run on this page, and its training pictures are too many for us to search. So we built a small picture-maker where both can be done. It learned from the 409,600 doodles in exhibit 2, which people scribbled against a 20-second clock. It works differently from Stable Diffusion: it draws the way a chatbot writes, one pen point at a time. At each step it gets the word, where the pen is, and a rough map of where the pen has been. It scores every spot for where to go next, and chance picks one. Its doodles are quick and wobbly, because quick, wobbly doodles are all it has ever seen. Every one is made on the spot. And every one can be checked against everything it was ever shown.</p>
+    <div class="controls" id="gn-classes" role="group" aria-label="What should it draw"></div>
+    <div class="gen">
+      <div>
+        <canvas id="gn-cv" aria-label="The drawing the model is making"></canvas>
+        <div class="pad-btns"><button class="btn" id="gn-go" type="button">Draw another</button><button class="chip" id="gn-slow" type="button" aria-pressed="true">Show where it might go next</button></div>
+        <p class="verdict-top" id="gn-say" role="status">&nbsp;</p>
+      </div>
+      <div>
+        <p class="guess-h" id="gn-sheet-h">Twelve more, made just now</p>
+        <div class="sheet" id="gn-sheet"></div>
+        <p class="small" id="gn-sheet-note" style="margin:10px 0 0">&nbsp;</p>
+        <div class="controls" style="margin:12px 0 0"><button class="btn" id="gn-more" type="button">Twelve new ones</button></div>
+      </div>
+    </div>
+    <p class="ex-note">The blue cloud is the model&rsquo;s opinion about where the pen should go next. The dot is where chance landed. Run it twice and you get two different drawings, because nothing is being played back. Each drawing is made in your browser at the moment you press the button. The generator has no drawings to play back: it is <span id="gn-params">1,092,193</span> dials and nothing else.</p>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Is it tracing?</h3><span class="badge rec">Checked for this page against every training drawing</span></div>
+      <p class="bet"><b>If the myth were true:</b> its drawings would sit closer to the training drawings than a stranger&rsquo;s doodles do.</p>
+    <p class="ex-sub" id="gn-check-sub">We had the model make 1,600 drawings, 100 for each word, and searched all 409,600 training drawings for the closest match to each. Below is one drawing for each word, chosen to be typical, beside the nearest thing in the training set.</p>
+      <div class="pairs" id="gn-pairs"></div>
+      <p class="ex-note" id="gn-check-note">&nbsp;</p>
+    </div>
+
+    <div class="sub-ex">
+      <div class="ex-head"><h3>Is it pasting pieces together?</h3><span class="badge rec">Checked for this page against every training stroke</span></div>
+      <p class="bet"><b>If the myth were true:</b> the pieces of its drawings would turn up in the drawings it learned from, even where no whole drawing does.</p>
+      <p class="ex-sub" id="gn-pc-sub">A drawing could pass that last test and still be a collage: wheels from one training drawing, a frame from another. So we took the same 1,600 drawings apart. The pieces of a doodle are its pen strokes, and the training drawings hold <span id="gn-pc-train">1,917,105</span> of them. For every stroke the model drew, we looked for that stroke anywhere in the pile, even slid to a different part of the page.</p>
+      <p class="guess-h" id="gn-pc-h">One of the model&rsquo;s drawings, taken apart</p>
+      <div class="pieces" id="gn-pieces"></div>
+      <p class="guess-h" style="margin-top:22px">How many strokes turn up anywhere in the training set</p>
+      <div class="tbl-wrap">
+        <table class="tbl fit" id="gn-pc-tbl">
+          <thead><tr><th>Stroke length</th><th>The model</th><th>People</th></tr></thead>
+          <tbody>
+            <tr><td>1 or 2 points</td><td class="num">1,816 of 1,819</td><td class="num">1,741 of 1,744</td></tr>
+            <tr><td>3 or 4 points</td><td class="num">964 of 1,796</td><td class="num">960 of 1,849</td></tr>
+            <tr><td>5 to 7 points</td><td class="num">3 of 1,150</td><td class="num">14 of 1,132</td></tr>
+            <tr><td>8 to 11 points</td><td class="num">0 of 847</td><td class="num">0 of 772</td></tr>
+            <tr><td>12 points or more</td><td class="num">0 of 2,075</td><td class="num">0 of 2,057</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ex-note" id="gn-pc-note">&nbsp;</p>
+    </div>
+  </div>
+
+  <div class="exhibit" id="ex-5d">
+    <div class="ex-head"><span class="ex-id">5D</span><h3>It writes names it was never shown</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="bet"><b>If the myth were true:</b> every name it writes would be on the list it was trained on.</p>
+    <p class="ex-sub">The same test for language. This model was trained on <span id="nm-ntrain">26,494</span> first names and nothing else. It writes a name one letter at a time, the way a chatbot writes one word at a time. Before training we hid <span id="nm-nheld">3,000</span> other real names from it. That lets us sort what it writes into three piles.</p>
+    <div class="names">
+      <div>
+        <p class="nm-big" id="nm-big" aria-live="polite">&nbsp;</p>
+        <p class="guess-h" id="nm-gh">Its chances for the next letter</p>
+        <div class="guesses" id="nm-next"></div>
+        <div class="controls" style="margin:16px 0 10px"><button class="btn" id="nm-one" type="button">Invent one, slowly</button><button class="btn" id="nm-many" type="button">Invent 20</button></div>
+        <div class="controls" role="group" aria-label="How adventurous the model is" style="margin:0"><span class="lab">Its dice</span>
+          <button class="chip" type="button" data-nt="0.6" aria-pressed="false">Cautious</button>
+          <button class="chip" type="button" data-nt="1" aria-pressed="true">Normal</button>
+          <button class="chip" type="button" data-nt="1.2" aria-pressed="false">Adventurous</button>
+        </div>
+      </div>
+      <div>
+        <p class="guess-h">What it has written so far</p>
+        <div class="tally" id="nm-tally"></div>
+        <ul class="nm-list" id="nm-list"></ul>
+      </div>
+    </div>
+    <div class="ruler-own">
+      <label class="lab" for="nm-ask">Ask about any name</label>
+      <input class="word" id="nm-ask" type="text" value="makayla" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="nm-ask-go" type="button">How likely?</button>
+    </div>
+    <p class="map-read" id="nm-ask-out" role="status">&nbsp;</p>
+    <p class="ex-note" id="nm-note">&nbsp;</p>
+  </div>
+
+  <div class="exhibit" id="ex-5e">
+    <div class="ex-head"><span class="ex-id">5E</span><h3>Yes, it can copy. Here is exactly when.</h3><span class="badge rec">Recorded for this page</span></div>
+    <p class="ex-sub">Models can memorise. Two tests show what brings it on.</p>
+
+    <h4 class="h4">Test 1. Plant a made-up name and count the repeats</h4>
+    <p class="ex-sub">We made up a name nobody has, <span class="tok" id="pl-name">zorvenquil</span>, and slipped it into the training list of the names model from 5D. Then we trained the model again from scratch and worked out the exact chance that it writes that name. We did this eight times, starting with no copies and planting more each time.</p>
+    <div class="lens">
+      <div>
+        <p class="chart-t">Chance that the model writes the planted name, per try</p>
+        <svg class="chart still" id="pl-chart" viewBox="0 0 440 280" role="img" aria-label="Line chart. The chance of the model writing the planted name rises steeply as more copies are planted in its training list."></svg>
+      </div>
+      <div class="plant" id="pl-rows"></div>
+    </div>
+    <p class="ex-note" id="pl-note">&nbsp;</p>
+
+    <h4 class="h4" style="margin-top:26px">Test 2. Ask GPT-2 to finish a passage</h4>
+    <p class="ex-sub">We gave GPT-2 the first twelve words of a passage and let it carry on, always taking its single most likely next word. Five passages are openings quoted all over the internet. Five are ordinary paragraphs from the middle of well-known books. The bar shows the longest run of words that came out identical to the original.</p>
+    <div class="recite" id="rc-rows" role="group" aria-label="Choose a passage"></div>
+    <div class="rc-text" id="rc-text" aria-live="polite"></div>
+    <p class="ex-note" id="rc-note">&nbsp;</p>
+
+    <h4 class="h4" style="margin-top:26px">What researchers measured in the big models</h4>
+    <div class="found">
+      <p><b>Images.</b> Carlini and colleagues took the 350,000 most-repeated images in Stable Diffusion&rsquo;s training set and generated 500 pictures for each, 175 million in all, hunting for copies. They found 109 near-copies of training images. Repetition was a major factor: copies came out most often for images that appeared at least 100 times in training. Stable Diffusion&rsquo;s own documentation says the same: &ldquo;we observe some degree of memorization for images that are duplicated in the training data&rdquo;.</p>
+      <p><b>Pieces of images.</b> This is the study closest to the collage claim. Somepalli and colleagues had Stable Diffusion make 9,000 pictures from captions in its own training data, then searched 12 million training images for matches, counting a reused object or background as well as a whole picture. About 1.88% of the pictures scored as close matches. In those cases they describe the model as &ldquo;piecing together foreground and background objects that it has memorized&rdquo;. They searched under 1% of the training set, and say the true rate is higher. Their summary cuts both ways. Typical pictures &ldquo;do not appear to contain copied content&rdquo; that their search could detect, but copies turn up &ldquo;often enough that their presence cannot be safely ignored&rdquo;.</p>
+      <p><b>Text.</b> An earlier study by Carlini and colleagues attacked GPT-2 on purpose. They picked 1,800 suspicious outputs and found over 600 of them were word-for-word from its training data. Some of that text appeared in just one training document, so memorising is not limited to famous passages.</p>
+      <p><b>Ordinary writing.</b> McCoy and colleagues checked machine-written text against the training data, phrase by phrase. At the level of whole sentence structure it was as novel as human writing, or more so. Small-scale patterns, such as which words sit next to each other, were less novel than a person&rsquo;s. They also found that models &ldquo;still sometimes copy substantially&rdquo;, in some cases reproducing passages over 1,000 words long.</p>
+    </div>
+  </div>
+
+  <div class="exhibit" id="ex-5f">
+    <div class="ex-head"><span class="ex-id">5F</span><h3>Feed it more and it copies less</h3><span class="badge live">Runs live in your browser</span></div>
+    <p class="bet"><b>If the myth were true:</b> more training would only mean more to copy from. And two models trained on lists with no name in common could never write the same name.</p>
+    <p class="ex-sub">We cut the training list from 5D in two and trained two fresh copies of the names model from scratch. Twin A learned only from one half and twin B only from the other, so the twins share not one name. Then we handed both the same dice: the same random numbers to pick their letters with. Whatever differs between them comes from what they learned. Start with 30 names each, then give them more.</p>
+    <div class="controls" id="tw-sizes" role="group" aria-label="How many names each twin learned from"><span class="lab">Names each twin learned from</span></div>
+    <div class="twins">
+      <div>
+        <div class="tw-row tw-head" aria-hidden="true"><span>Twin A wrote</span><span>Twin B wrote</span><span></span></div>
+        <ol class="tw-list" id="tw-list" aria-label="What the two twins wrote from the same dice"></ol>
+        <p class="tw-key"><span><i class="kd trn" aria-hidden="true"></i> on its own training list</span><span><i class="kd held" aria-hidden="true"></i> a real name it was never shown</span><span><i class="kd fresh" aria-hidden="true"></i> on no list</span><span><b class="tw-sh">abc</b> the letters both twins wrote</span></p>
+        <div class="controls" style="margin:12px 0 0"><button class="btn" id="tw-roll" type="button">Roll new dice for both</button></div>
+      </div>
+      <div>
+        <p class="verdict-top" id="tw-say" role="status" style="margin-top:0">&nbsp;</p>
+        <div class="ruler-own tw-ask">
+          <label class="lab" for="tw-pre">Start a name for them</label>
+          <input class="word" id="tw-pre" type="text" value="mar" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <p class="guess-h" id="tw-gh" style="margin-top:12px">&nbsp;</p>
+        <div class="tw-bars" id="tw-bars"></div>
+        <p class="tw-key" aria-hidden="true"><span><i class="tw-sw a"></i> twin A</span><span><i class="tw-sw b"></i> twin B</span></p>
+      </div>
+    </div>
+    <h4 class="h4" style="margin-top:26px">The full count: 50,000 rolls of the dice at each size</h4>
+    <div class="tbl-wrap">
+      <table class="tbl fit" id="tw-tbl">
+        <thead><tr><th>Names each twin got</th><th>Written straight off its own list</th><th>Twins began with the same two letters</th><th>Twins wrote the same whole name</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="ex-note" id="tw-note">&nbsp;</p>
+    <p class="ex-note"><b>Engineers call this learning a distribution.</b> A distribution is a set of odds: how likely each thing is. Emma is likely. Xqzv is not. Each time a model is shown an example, training nudges its dials so that example becomes a little more likely. Every twin got the same amount of training. With 30 names, that meant being shown each one <span id="tw-rep-lo">4,968</span> times, and those 30 ended up with all the odds. With 13,247 names it meant <span id="tw-rep-hi">24</span> showings each, and no single name got pushed far. What builds up instead is whatever the names have in common: how they tend to begin, which letters follow which, how they end. Two lists of real names differ in every entry and agree on that, so the twins&rsquo; odds drift together. Ask how likely a name is that neither twin has seen, and the answers of the 30-name twins are typically <span id="tw-gap-lo">26,000 times</span> apart. For the 13,247-name twins it is <span id="tw-gap-hi">4.2 times</span>.</p>
+    <p class="ex-note"><b>The same experiment has been run on pictures.</b> Kadkhodaie and colleagues trained pairs of image generators on face photos, with no photo shared between the pair, and started both from the same static. With 100 photos or fewer each, &ldquo;the networks memorize, producing samples nearly identical to examples from the training set&rdquo;. With 100,000 photos each, &ldquo;the two networks generate nearly identical samples, which no longer resemble images in their corresponding training sets&rdquo;. Our twins run out of names at 13,247 and are still on their way there. Stable Diffusion was trained on at least 160 million pictures.</p>
+    <p class="ex-note src-line"><a href="https://arxiv.org/abs/2310.02557">Kadkhodaie, Guth, Simoncelli &amp; Mallat, 2023</a></p>
+
+    <div class="sub-ex" id="lv">
+      <div class="ex-head"><h3>Pull one name out. Nothing falls over.</h3><span class="badge live">Runs live in your browser</span></div>
+      <p class="bet"><b>If the myth were true:</b> every name the model writes would be pieced together from names on its list. Pull one of those out and whatever was made from it would change, and nothing else would.</p>
+    <p class="ex-sub">We trained the 5D model a second time and changed one thing: of the <span id="lv-n">26,494</span> names on its list, one had its lessons switched off. The name is <span id="lv-name">annaline</span>. Same starting dials, same queue of lessons, same everything else. Then we handed the old model and the new one the same dice.</p>
+      <div class="controls" id="lv-tags" role="group" aria-label="What was changed in the training"><span class="lab">What we changed</span></div>
+      <div class="twins">
+        <div>
+          <div class="tw-row tw-head" aria-hidden="true"><span>The 5D model</span><span id="lv-head">&nbsp;</span><span></span></div>
+          <ol class="tw-list" id="lv-list" aria-label="What the two models wrote from the same dice"></ol>
+          <p class="tw-key"><span><b class="tw-sh">abc</b> the letters both models wrote</span></p>
+          <div class="controls" style="margin:12px 0 0"><button class="btn" id="lv-roll" type="button">Roll new dice for both</button></div>
+          <p class="small" id="lv-own" role="status" style="margin:14px 0 0">&nbsp;</p>
+        </div>
+        <div>
+          <p class="verdict-top" id="lv-say" role="status" style="margin-top:0">&nbsp;</p>
+          <div class="ruler-own tw-ask">
+            <label class="lab" for="lv-pre">Start a name for them</label>
+            <input class="word" id="lv-pre" type="text" value="annalin" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <p class="guess-h" id="lv-gh" style="margin-top:12px">&nbsp;</p>
+          <div class="tw-bars" id="lv-bars"></div>
+          <p class="tw-key" aria-hidden="true"><span><i class="tw-sw a"></i> the 5D model</span><span><i class="tw-sw b"></i> the changed model</span></p>
+        </div>
+      </div>
+      <h4 class="h4" style="margin-top:26px">The full count: 50,000 rolls of the dice for each change</h4>
+      <div class="tbl-wrap">
+        <table class="tbl fit" id="lv-tbl">
+          <thead><tr><th>What we changed in the training</th><th>Names that came out the same</th><th>Began with the same two letters</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ex-note" id="lv-note">&nbsp;</p>
+      <p class="ex-note" id="lv-note2">&nbsp;</p>
+      <p class="ex-note"><b>Privacy researchers have a name for the strict version of this: differential privacy.</b> It is a promise that whatever a system puts out would be almost exactly as likely with or without any one person&rsquo;s record, so that nobody studying the output can tell whether that record went in. Dwork, McSherry, Nissim and Smith set out the definition in 2006. In 2016 Abadi and colleagues showed how to train a neural network to it: cap how hard any one example may push the dials, then add noise on top. Most models are not trained that way, and this one was not, so nothing here is a guarantee. The name we took out did get a little rarer, and 5E shows what happens to a thing that is shown over and over. But plain training already leans the same way. It spreads what it learns so thinly that one example among <span id="lv-n2">26,494</span> counts for about as much as its place in the queue.</p>
+      <p class="ex-note src-line"><a href="https://arxiv.org/abs/1607.00133">Abadi and colleagues, 2016</a></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Three more things that copying cannot explain</h3>
+  <div class="others three">
+    <article>
+      <h4>Nothing to copy from</h4>
+      <p>AlphaZero learned chess, shogi and Go &ldquo;starting from random play, and given no domain knowledge except the game rules&rdquo;. It never saw a human game. Within a day it played each at superhuman level.</p>
+      <p class="src"><a href="https://arxiv.org/abs/1712.01815">Silver et al., 2017</a></p>
+    </article>
+    <article>
+      <h4>Pictures of things that do not exist</h4>
+      <p>When OpenAI introduced its first DALL&middot;E image generator, it reported that the model could &ldquo;combine disparate ideas to synthesize objects, some of which are unlikely to exist in the real world&rdquo;. There is no photo of such an object to copy.</p>
+      <p class="src"><a href="https://openai.com/index/dall-e/">OpenAI, 2021</a></p>
+    </article>
+    <article>
+      <h4>Names it was never shown</h4>
+      <p id="pt-held">In exhibit 5D the names model wrote hundreds of real names that had been hidden from it. A list cannot contain what was never put on it. Only a sense of what names are like can produce them.</p>
+      <p class="src">Measured on this page</p>
+    </article>
+  </div>
+
+  <div class="takeaway verdict" style="margin-top:34px">
+    <p class="eyebrow">Verdict on myth 5</p>
+    <p class="stamp"><s>&ldquo;It&rsquo;s a plagiarism machine.&rdquo;</s> <b>False.</b></p>
+    <p>A model is far too small to be an archive, or even a box of scraps. We searched everything two of them learned from. Not one of the drawing model&rsquo;s 1,600 drawings matched a training drawing point for point. Of its 4,072 longer pen strokes, 3 exist anywhere in the training set, fewer than turn up by chance in a stranger&rsquo;s drawings. The names model wrote hundreds of real names it had never been shown.</p>
+    <p>A picture comes up whole out of static. A few words change every part of it at once. An address halfway between two requests still gives a picture, and no box of scraps has anything filed halfway between a cat and an owl. One picture can be an elephant this way up and a dog the other, and no scrap of a photo does that.</p>
+    <p>What it keeps is odds: a sense of how likely each thing is. Engineers call that learning a distribution. Give a model 13,247 names and four fifths of what it writes is not on its list, and it starts inventing the same new names as a twin that never saw one name it did. Take one name off its list and train it again, and it changes about as much as it does when two names swap places in the queue.</p>
+    <p>The same odds are why it can copy. Train that model on only 30 names, each shown thousands of times, and all it does is recite them. Feed any model the same thing over and over and the odds pile up on it until it comes back out: a passage word for word, a picture nearly pixel for pixel, sometimes one memorised object or background. That is a fault, and it has been measured. In one study it showed in about 2 Stable Diffusion pictures in 100, and the authors think the true figure is higher. It is still the exception. Calling the whole machine a plagiarist because of it is like calling you a tape recorder because you can recite a nursery rhyme.</p>
+  </div>
+</section>
+
+<!-- ============================ SECTION 6 ============================ -->
+<section id="limits" aria-labelledby="h-5">
+  <div class="sec-rule"></div>
+  <p class="eyebrow">Section 6 &middot; What is left standing</p>
+  <h2 id="h-5">So does it think?</h2>
+  <div class="prose">
+    <p>Suppose an idea is something inside you that stands for a thing in the world, and that you use to work things out. Then these machines have ideas. You looked several up, switched some off and moved one between sentences. Suppose thinking means getting to an answer through steps in between. Then they think. You watched the steps.</p>
+    <p>&ldquo;Just autocomplete&rdquo; describes the slot the answer comes out of. It says nothing about what happens on the way there, and that is where everything on this page was found.</p>
+  </div>
+  <div class="twocol">
+    <div>
+      <h3>What the evidence shows</h3>
+      <ul>
+        <li><strong>Models build their own stand-ins for things in the world.</strong> Cats, wheels, Texas, temperature. Nobody programs these in. They form because they help with the task.</li>
+        <li><strong>The stand-ins are used.</strong> Switch one off, swap it or turn it up, and the output changes to match.</li>
+        <li><strong>Answers are assembled in stages.</strong> Rough category before specific fact, sometimes with a middle step, sometimes with a plan made in advance.</li>
+        <li><strong>What comes out is built from those stand-ins.</strong> It is not pasted from storage. The models are far too small to hold what they were trained on, and they make things that were never in it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What we are not claiming</h3>
+      <ul>
+        <li><strong>That models are conscious or feel anything.</strong> Nothing on this page bears on that question either way.</li>
+        <li><strong>That their ideas match ours.</strong> Some line up closely. Some are odd. And they inherit our biases, as the jobs scale in exhibit 1C makes plain.</li>
+        <li><strong>That models can describe their own thinking.</strong> When Claude adds 36 and 59, one internal path estimates the rough size while another works out the last digit. Asked how it did it, Claude describes carrying the 1, the way school teaches.</li>
+        <li><strong>That models never copy.</strong> Material repeated many times in training can come back out nearly word for word, as exhibit 5E shows.</li>
+        <li><strong>That anyone understands most of what is in there.</strong> The researchers say their tools capture only a fraction of what a large model computes, even on a short prompt.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="closer">Next time someone tells you it is just autocomplete, ask them where the board came from.</p>
+</section>
+
+<footer>
+  <div class="sec-rule"></div>
+  <h3>How this page was made</h3>
+  <p class="method">Exhibit 1 uses the published GloVe vectors (300 numbers per word, trained on Wikipedia 2014 and Gigaword 5), cut down to 10,000 common words and rounded to 8 bits to keep the download small. All lookups, scales and arithmetic are computed in your browser from those numbers. The map was laid out once with t-SNE. Exhibit 2 is a small convolutional network (3 layers, about 13,000 dials) trained for this page on Quick, Draw! drawings; it scored 94.7% on 6,400 drawings held back from training, and it runs in your browser. Exhibit 3 was recorded from GPT-2 Large (774 million dials, 36 layers): the layer-by-layer readings use the logit lens, a rough reading because the model was never trained to be read early, and each swap in 3B is activation patching of the residual stream: the whole list of numbers at one word, after one layer, replaced with the list from the other sentence at the same word and layer. Section 4 restates published findings, except for exhibit 4D. That exhibit was recorded by running a publicly shared copy of Othello-GPT (about 25 million dials) on six random games dealt for this page. The copy is hosted by Neel Nanda, who writes that he used the paper&rsquo;s model trained on random games; the hosting page itself carries no description. The board read-out is one plain weighted sum per square and per layer, fitted on 5,000 other random games and scored on 500 more. A flip is made after layer 5 and at the latest move only. With m the read-out&rsquo;s mine-minus-theirs margin for the square, it adds the smallest vector that takes the margin to minus four times m; that vector&rsquo;s length is typically 39% of the length of the vector it is added to (23% to 52% for the middle four fifths of test flips). The flip figures come from 1,494 further positions where the flip changes which moves are legal; a flip counts as a success when the model&rsquo;s N strongest guesses are exactly the N legal moves of the edited board. Section 5 reuses the picture model, records a published image generator and adds two models trained for this page. Exhibit 5B was recorded by running Stable Diffusion v1.4, with the weights as published by CompVis, on the computer that built this page: 512 by 512 pixels, 14 steps of the DPM-Solver++ sampler, guidance 7.5, seeds 1 to 3. Seven requests were tried and six are shown; the seventh, a sailing boat on a lake at sunrise, gave three lakes with no boat. For each request shown, the three seeds are the first three tried. The in-between frames show two things at each step, both passed through the model&rsquo;s own decoder: its compressed 64 by 64 canvas, and its running estimate of the finished canvas. The blends interpolate the text encoder&rsquo;s output between two requests, with the seed held at 1, the same static as start A. Four pairs were tried and all are shown. Each was recorded at seven evenly spaced points, and three of them at two further points near where the picture changes fastest; seven points per pair are shown, labelled with their true percentages. The changed-phrase pictures use seed 1 and the same settings; one scene was tried and all six versions are shown. A variant that switched the request after four steps was started and dropped, because it changed the light less. The three two-way pictures in 5B were not made for this page. They are three of the six pictures in Figure 7 of Burgert and colleagues, reproduced under CC BY 4.0 and cropped to one picture each. The paper makes them by score distillation: the picture is adjusted over hundreds or thousands of rounds so that a frozen Stable Diffusion model (version 1.5 or XL) rates it as one subject upright and another when turned by 180 degrees. The drawing generator in 5C is a two-layer recurrent network (about 1.1 million dials) trained on the same 409,600 drawings; it writes a drawing one pen point at a time on a 64 by 64 grid, is fed a 16 by 16 map of the cells its pen has passed through, and runs in your browser. It was trained in two stages: first on the drawings as recorded, then on the same drawings with any pen point skipped that fell in the same grid square as the point before it, or in a neighbouring square; no drawing was left out. When it draws, the odds of carrying on a line, starting a new line or stopping are used exactly as the model gives them, and within each of those the likelier spots are favoured (temperature 0.7). The names model is a smaller recurrent network (about 36,000 dials) trained on 26,494 first names from a public list, with 3,000 more held back; it also runs in your browser. For exhibit 5F those 26,494 names were put in a scrambled order and dealt alternately into two halves of 13,247. At each size, twin A was trained on the first names of one half and twin B on the first names of the other, from different random starts, with the same recipe as the 5D model and 4,968 training steps each, which is 24 passes over a full half. To give both twins the same dice, every option at every letter gets one random bonus (Gumbel noise) that the two twins share, and each twin takes the option whose own log-odds plus bonus is highest; that is an exact draw from each twin&rsquo;s own odds. The figures come from 50,000 shared rolls at each size and from the 3,000 hidden names, measured with the twins&rsquo; dials rounded to 16 bits, as they are in your browser. Twins for four of the six sizes run on this page. For the second part of 5F the 5D model was trained again from the same starting dials and with the same queue of lessons. To take a name out, its lessons were switched off in place, so that every other lesson fell at the same step as before; with nothing switched off, this rebuilds the 5D model dial for dial. The single names are the first five in the scrambled order, one per try, and the larger sets are the first 10, 100, 1,000 and 10,000 in that order. A swap trades two entries of the queue that sit 64 places apart, in neighbouring batches, during the first of the 24 passes: the 1st and 65th entries in one try, and the pairs beginning at entries 6,401, 12,801, 19,201 and 25,601 in the others. The swap at the very first step moved the most. The reshuffle draws the whole queue afresh from another seed. Each changed model was compared with the 5D model over 50,000 shared rolls, with its dials stored as half-precision differences from the 5D model, as they are in your browser. Four of the fifteen changed models run on this page. The tracing check compares 1,600 generated drawings with every training drawing, using an overlap score on lightly blurred copies of both. The stroke check takes the same 1,600 drawings apart into pen-down runs and looks each one up among the 1,917,105 strokes of the training drawings, in both versions of the pen paths; a stroke counts as found if the same run of grid points occurs at any position. The people&rsquo;s strokes come from 1,600 held-back drawings prepared the same way. Its near-miss figure is the median root-mean-square distance, in grid squares, to the closest training stroke of three or more points, after both are resampled to 12 points and centred, taken over strokes of five or more points. Doodles are shown with gentle bends rounded off; the recogniser and the tracing check see the raw pen points. The GPT-2 continuations take the most likely next word each time, starting from the first twelve words, and are checked against Project Gutenberg texts.</p>
+  <h3>Sources</h3>
+  <ol class="srcs">
+    <li>Pennington, Socher &amp; Manning, <a href="https://nlp.stanford.edu/projects/glove/">GloVe: Global Vectors for Word Representation</a>, 2014.</li>
+    <li>Mikolov, Yih &amp; Zweig, <a href="https://aclanthology.org/N13-1090/">Linguistic Regularities in Continuous Space Word Representations</a>, 2013. The origin of king &minus; man + woman.</li>
+    <li>Grand, Blank, Pereira &amp; Fedorenko, <a href="https://arxiv.org/abs/1802.01241">Semantic projection: recovering human knowledge of multiple, distinct object features from word embeddings</a>, 2018.</li>
+    <li>Bolukbasi et al., <a href="https://arxiv.org/abs/1607.06520">Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings</a>, 2016.</li>
+    <li>Google Creative Lab, <a href="https://github.com/googlecreativelab/quickdraw-dataset">The Quick, Draw! Dataset</a>, CC BY 4.0.</li>
+    <li>OpenAI, <a href="https://huggingface.co/openai-community/gpt2-large">GPT-2 Large</a>, 2019.</li>
+    <li>nostalgebraist, <a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens">Interpreting GPT: the logit lens</a>, 2020.</li>
+    <li>Meng et al., <a href="https://arxiv.org/abs/2202.05262">Locating and Editing Factual Associations in GPT</a>, 2022. The swap method used in 3B.</li>
+    <li>Anthropic, <a href="https://www.anthropic.com/research/tracing-thoughts-language-model">Tracing the thoughts of a large language model</a>, March 2025. The three poem lines in 4B are quoted from its figure.</li>
+    <li>Anthropic, <a href="https://www.anthropic.com/research/mapping-mind-language-model">Mapping the mind of a large language model</a> and <a href="https://www.anthropic.com/news/golden-gate-claude">Golden Gate Claude</a>, May 2024. The replies in 4C marked with quotation marks are quoted from these two; the flattery exchange is from the figure in the first.</li>
+    <li>Templeton et al., <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet</a>, Anthropic, May 2024. The paper behind 4C, and the source for the other knobs it mentions.</li>
+    <li>Li et al., <a href="https://arxiv.org/abs/2210.13382">Emergent World Representations</a>, 2022.</li>
+    <li>Nanda, <a href="https://www.neelnanda.io/mechanistic-interpretability/othello">Actually, Othello-GPT Has A Linear Emergent World Representation</a>, 2023. The source of the mine-and-theirs finding.</li>
+    <li>Nanda, Lee &amp; Wattenberg, <a href="https://arxiv.org/abs/2309.00941">Emergent Linear Representations in World Models of Self-Supervised Sequence Models</a>, 2023.</li>
+    <li><a href="https://huggingface.co/NeelNanda/Othello-GPT-Transformer-Lens">Othello-GPT weights</a>, as shared by Neel Nanda. The copy run for exhibit 4D.</li>
+    <li>McGrath et al., <a href="https://arxiv.org/abs/2111.09259">Acquisition of Chess Knowledge in AlphaZero</a>, 2021.</li>
+    <li>Chen, Vi&eacute;gas &amp; Wattenberg, <a href="https://arxiv.org/abs/2306.05720">Beyond Surface Statistics: Scene Representations in a Latent Diffusion Model</a>, 2023.</li>
+    <li>Goh et al., <a href="https://distill.pub/2021/multimodal-neurons/">Multimodal Neurons in Artificial Neural Networks</a>, 2021.</li>
+    <li>Rombach et al., <a href="https://arxiv.org/abs/2112.10752">High-Resolution Image Synthesis with Latent Diffusion Models</a>, 2021. The method behind Stable Diffusion.</li>
+    <li>Carlini et al., <a href="https://arxiv.org/abs/2301.13188">Extracting Training Data from Diffusion Models</a>, 2023.</li>
+    <li>Carlini et al., <a href="https://arxiv.org/abs/2012.07805">Extracting Training Data from Large Language Models</a>, 2020.</li>
+    <li>McCoy et al., <a href="https://arxiv.org/abs/2111.09509">How much do language models copy from their training data? Evaluating linguistic novelty in text generation using RAVEN</a>, 2021.</li>
+    <li>Somepalli et al., <a href="https://arxiv.org/abs/2212.03860">Diffusion Art or Digital Forgery? Investigating Data Replication in Diffusion Models</a>, 2022. The source of the larger count of Stable Diffusion&rsquo;s training images, and of the count of reused objects and backgrounds.</li>
+    <li>CompVis, <a href="https://huggingface.co/CompVis/stable-diffusion-v1-4">Stable Diffusion v1-4 model card and weights</a>, 2022. The copy run for exhibit 5B.</li>
+    <li>Kadkhodaie, Guth, Simoncelli &amp; Mallat, <a href="https://arxiv.org/abs/2310.02557">Generalization in diffusion models arises from geometry-adaptive harmonic representations</a>, 2023; ICLR 2024. The twin experiment on pictures quoted in 5F.</li>
+    <li>Abadi, Chu, Goodfellow, McMahan, Mironov, Talwar &amp; Zhang, <a href="https://arxiv.org/abs/1607.00133">Deep learning with differential privacy</a>, ACM CCS 2016. Training a neural network to the differential privacy standard, mentioned in 5F. The definition itself is from Dwork, McSherry, Nissim &amp; Smith, Calibrating noise to sensitivity in private data analysis, Theory of Cryptography Conference, 2006.</li>
+    <li>Burgert, Li, Leite, Ranasinghe &amp; Ryoo, <a href="https://arxiv.org/abs/2312.03817">Diffusion Illusions: Hiding Images in Plain Sight</a>, 2023; SIGGRAPH 2024. The three two-way pictures in 5B are from its Figure 7, used under CC BY 4.0 and cropped.</li>
+    <li>Silver et al., <a href="https://arxiv.org/abs/1712.01815">Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm</a>, 2017.</li>
+    <li>OpenAI, <a href="https://openai.com/index/dall-e/">DALL&middot;E: Creating images from text</a>, January 2021.</li>
+    <li>Ha &amp; Eck, <a href="https://arxiv.org/abs/1704.03477">A Neural Representation of Sketch Drawings</a>, 2017. The original stroke-by-stroke drawing model.</li>
+    <li>Karpathy, <a href="https://github.com/karpathy/makemore">makemore</a>. The list of 32,033 first names.</li>
+    <li><a href="https://www.gutenberg.org/">Project Gutenberg</a>. Texts of the five books used in exhibit 5E.</li>
+  </ol>
+</footer>
+
+</div>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

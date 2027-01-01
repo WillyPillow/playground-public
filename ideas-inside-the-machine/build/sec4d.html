@@ -1,0 +1,116 @@
+  <h3 style="margin-top:34px">And in AI that isn&rsquo;t about language at all</h3>
+  <div class="prose">
+    <p>In 2022 a group of researchers set up a clean test of the question this page keeps asking. They took the kind of model that sits behind chatbots and trained it on one thing only: lists of moves from games of Othello, written as square names such as <span class="tok">f5 d6 c3</span>. It was never shown a board. Nobody told it the rules, or that there are two colours, or that discs get flipped. Its one job was to guess a next move.</p>
+    <p>It learned to do that almost perfectly. In the researchers&rsquo; tests, about one guess in 10,000 was not a legal move. There are two ways to manage that. One is to be a huge lookup of games seen before. The other is to work out that there is a board and keep track of it. So they opened the model up and looked. The exhibit below repeats that look on a publicly shared copy of the model, using games dealt fresh for this page.</p>
+  </div>
+
+  <div class="exhibit" id="ex-4d">
+    <div class="ex-head"><span class="ex-id">4D</span><h3>A board nobody showed it</h3><span class="badge rec">Recorded from Othello-GPT for this page</span></div>
+    <p class="ex-sub">In Othello, two players take turns placing discs. A move is legal only if it traps a line of the other player&rsquo;s discs between the new disc and one of your own, and the trapped discs change colour. Step through a game and compare the real board with the one read out of the model.</p>
+
+    <div class="controls">
+      <button class="chip" id="ot-deal" type="button">Deal another game</button>
+      <span class="lab" id="ot-game" aria-live="polite">Game 1 of 6</span>
+    </div>
+
+    <p class="duel-k">All the model is given</p>
+    <div class="ot-moves" id="ot-moves" role="group" aria-label="The moves of this game. Choose one to jump to it."></div>
+    <div class="ot-scrub">
+      <button class="chip" id="ot-prev" type="button" aria-label="Back one move">&larr;</button>
+      <input type="range" id="ot-t" min="1" max="59" step="1" value="24" aria-label="Move number">
+      <button class="chip" id="ot-next" type="button" aria-label="Forward one move">&rarr;</button>
+      <button class="chip" id="ot-play" type="button" aria-pressed="false">Play through</button>
+    </div>
+
+    <div class="ot-boards">
+      <div class="ot-side">
+        <p class="h4" id="ot-real-h">The real board</p>
+        <p class="ot-k" id="ot-real-k">Worked out from the rules. The model never sees it.</p>
+        <div class="ot-wrap" id="ot-real"></div>
+        <p class="ot-cap" id="ot-real-cap" aria-live="polite"></p>
+      </div>
+      <div class="ot-side">
+        <p class="h4">The board inside the model</p>
+        <p class="ot-k" id="ot-read-k">Read from its internal numbers after layer 7 of 8. Click a disc to flip it.</p>
+        <div class="ot-wrap" id="ot-read"></div>
+        <p class="ot-cap" id="ot-read-cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <ul class="ot-key" id="ot-key" aria-label="Key"></ul>
+
+    <div class="sub-ex">
+      <p class="h4">Now change its mind</p>
+      <p class="ex-sub">Click a disc on the model&rsquo;s board to turn it over inside the model. The list of moves it was given is not touched: only its internal numbers are changed, partway through its work. Then look at its guesses for the next move. If it really plays from the board in its head, they should move to fit the board you made.</p>
+      <div class="controls">
+        <button class="btn" id="ot-eg" type="button">Show me a flip</button>
+        <button class="chip" id="ot-unflip" type="button" disabled>Undo the flip</button>
+      </div>
+      <div class="ot-flip" id="ot-flip-out" aria-live="polite"><p>No disc flipped yet. Click a disc on the model&rsquo;s board, or use the button for an example.</p></div>
+
+      <div class="ot-hood">
+        <p class="h4">What a flip does under the hood</p>
+        <ol class="ot-steps">
+          <li><span class="n">Step 1</span><b>The model starts as normal.</b> It reads the same list of moves and runs the first 5 of its 8 layers. What it has worked out so far sits in a list of 512 numbers.</li>
+          <li><span class="n">Step 2</span><b>We find your square in those numbers.</b> For each square, the read-out adds the 512 numbers up twice, with different weights. One total scores &ldquo;mine&rdquo; and the other &ldquo;theirs&rdquo;, seen from the side about to move. Whichever is bigger decides whose disc the square reads as.</li>
+          <li><span class="n">Step 3</span><b>We push the numbers until the totals swap.</b> A correction is added to each of the 512 numbers, worked out so that the gap between the two totals comes out reversed and four times as wide. No smaller change would do it. It is still a real shove: typically about 39% of the size of the numbers themselves.</li>
+          <li><span class="n">Step 4</span><b>The model finishes by itself.</b> Its last 3 layers run as normal on the changed numbers and turn them into guesses. We never touch the guesses.</li>
+        </ol>
+        <figure class="ot-gauge" id="ot-gauge">
+          <div class="g-ends" aria-hidden="true"><span>&larr; reads as &ldquo;theirs&rdquo;</span><span>reads as &ldquo;mine&rdquo; &rarr;</span></div>
+          <div class="g-track" role="img" aria-label="A scale for one square. Before the flip the gap between its two totals sits a little way on one side of the line. After it, the gap sits four times as far out on the other side."><i class="g-line"></i><i class="g-zero"></i><i class="g-arrow"></i><i class="g-dot b"></i><i class="g-dot a"></i><span class="g-lab z">equal</span><span class="g-lab b">before</span><span class="g-lab a">after</span></div>
+          <figcaption id="ot-gauge-cap">Step 3 for one square: the gap between its two totals, before and after the push. Shown for a disc that started as &ldquo;mine&rdquo;.</figcaption>
+        </figure>
+        <p class="ex-note"><b>What is left alone.</b> The list of moves, the first 5 layers, and the numbers the model holds for every earlier move. And it is not the size of the shove that does it: one just as big in a random direction left the guesses fitting the real board as often as no shove at all.</p>
+      </div>
+    </div>
+
+    <div class="sub-ex">
+      <p class="h4">Read it at other depths</p>
+      <p class="ex-sub">Each of the model&rsquo;s 8 layers reworks its internal numbers a little further. Slide back towards layer 0 and watch the board go out of focus.</p>
+      <div class="ot-layer">
+        <label for="ot-layer">How far through the model to read</label>
+        <input type="range" id="ot-layer" min="0" max="8" step="1" value="7">
+      </div>
+      <p class="ot-layer-say" id="ot-layer-say"></p>
+      <div class="controls" role="group" aria-label="How to show the discs" style="margin-bottom:0">
+        <span class="lab">Show discs as</span>
+        <button class="chip" type="button" data-ov="bw" aria-pressed="true">Black and white</button>
+        <button class="chip" type="button" data-ov="mt" aria-pressed="false">Mine and theirs</button>
+      </div>
+    </div>
+
+    <div class="ot-facts">
+      <p><b id="ot-f1">3,540 of 3,540</b>positions, from 60 more random games, where the model&rsquo;s first choice was a legal move.</p>
+      <p><b id="ot-f2">98.7%</b>of squares read correctly from inside the model at layer 7, across 500 games the read-out was not fitted on.</p>
+      <p><b id="ot-f3">91%</b><span id="ot-f3t">of 1,494 flips left the model&rsquo;s guesses fitting the edited board exactly. With no flip: 13%. With a push of the same size in a random direction: 13%.</span></p>
+    </div>
+
+    <p class="ex-note"><b>How the board is read.</b> The read-out is kept simple on purpose. For each square it adds up the model&rsquo;s 512 internal numbers, each times a fixed weight, and picks the largest of three totals: empty, mine or theirs. The weights were fitted on 5,000 other games. A formula that plain cannot work a board out for itself. Slide to layer 0, where it sees only the latest move and the move number, and it gets a blur. The board it finds further up was put there by the model.</p>
+    <p class="ex-note"><b>A way of thinking it chose for itself.</b> Follow-up work found that the model does not file discs under black and white. It files them under <b>mine</b> and <b>theirs</b>, from the side of whoever moves next. Switch the view and step through a game: the whole board swaps sides every turn. Nobody asked it to keep the board that way.</p>
+    <p class="ex-note"><b>It is not reciting.</b> <span id="ot-ways">Dealing at random produces this exact game less than once in 10<sup>52</sup> tries.</span> The researchers trained their model on 20 million games, and wrote that the tree of possible games is &ldquo;far too large to memorize&rdquo;. The flips go further still: after one, the board in the model&rsquo;s head no longer matches the moves it was given, and its guesses mostly follow the board anyway.</p>
+    <p class="ex-note"><b>What is rough here.</b> Neither tool is perfect. The read-out gets about 1 square in 80 wrong, and about 1 flip in 11 leaves a guess that does not fit the edited board.</p>
+    <p class="ex-note"><b>How clean a flip is.</b> Not perfectly. The 512 numbers hold all 64 squares at once, and the weights for different squares overlap. Straight after the push, the chosen square reads as flipped in 99% of the 1,494 test flips, and in half of them at least one of the other 63 squares reads differently too. Two layers later the chosen square still reads as flipped in 90%. The board on this page shows your flip where you asked for it; it is not read again after the push. Where the push goes in and how hard (after layer 5, four times as wide) was settled by trying a few settings on other positions. Every figure here comes from positions kept apart from those.</p>
+    <p class="ex-note src-line"><a href="https://arxiv.org/abs/2210.13382">Li et al., 2022</a> &middot; <a href="https://www.neelnanda.io/mechanistic-interpretability/othello">Nanda, 2023</a> &middot; <a href="https://arxiv.org/abs/2309.00941">Nanda, Lee &amp; Wattenberg, 2023</a></p>
+  </div>
+
+  <div class="prose">
+    <p>Othello is not a one-off. Three more findings of the same kind, in brief:</p>
+  </div>
+  <div class="others three">
+    <article>
+      <h4>Chess ideas, rediscovered</h4>
+      <p>AlphaZero learned chess by playing only itself. Researchers probing its network found human chess concepts represented inside it, and tracked when in training each one appeared.</p>
+      <p class="src"><a href="https://arxiv.org/abs/2111.09259">McGrath et al., 2021</a></p>
+    </article>
+    <article>
+      <h4>Depth inside a flat picture</h4>
+      <p>An image generator trained only on flat pictures carries an internal sense of what is near and what is far, early on, while the image is still mostly noise. Changing it changes the picture.</p>
+      <p class="src"><a href="https://arxiv.org/abs/2306.05720">Chen, Vi&eacute;gas &amp; Wattenberg, 2023</a></p>
+    </article>
+    <article>
+      <h4>One neuron, three kinds of spider</h4>
+      <p>In CLIP, a model that links pictures and text, one neuron responds to a photo of a spider, to the written word &ldquo;spider&rdquo;, and to Spider-Man, drawn or in costume.</p>
+      <p class="src"><a href="https://distill.pub/2021/multimodal-neurons/">Goh et al., 2021</a></p>
+    </article>
+  </div>
+</section>
