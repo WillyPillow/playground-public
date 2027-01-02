@@ -18,7 +18,7 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/full/` or `http://localhost:8000/tour/`.
 
-Both pages load their fonts from Google Fonts. The "Full version" links inside the tour point to the page's original private address; the same page is in `full/`.
+Both pages load their fonts from Google Fonts. The tour links to the full version in `full/`.
 
 ## What is in `build/`
 
