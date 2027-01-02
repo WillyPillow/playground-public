@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三個蘋果分給七個小朋友</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one reading column (~44em) with full-width figure panels; slab colors are fixed semantic marks */
+  --bg:#F4F6F5; --surface:#FFFFFF; --text:#1C2321; --muted:#5A6561; --line:#D5DCD9; --accent:#0F6E56; --code:#EAEFED;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --teal:#1D9E75; --purple:#7F77DD; --coral:#D85A30; --gray:#888780;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121615;--surface:#1A1F1D;--text:#E4E9E7;--muted:#9EA9A5;--line:#2E3633;--accent:#5DCAA5;--code:#212826;color-scheme:dark;}
+}
+:root[data-theme="dark"]{--bg:#121615;--surface:#1A1F1D;--text:#E4E9E7;--muted:#9EA9A5;--line:#2E3633;--accent:#5DCAA5;--code:#212826;color-scheme:dark;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.8}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 16px 4rem}
+header{border-bottom:1px solid var(--line);padding-bottom:1.5rem;margin-bottom:2rem}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.4rem;font-weight:700;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;font-weight:600;margin-top:1.75rem}
+.lede{color:var(--muted);font-size:1.05rem;margin:.75rem 0 0}
+.sec-no{display:block;font-family:var(--font-body);font-size:.8rem;font-weight:500;color:var(--accent);letter-spacing:.05em;margin-bottom:.25rem}
+p{margin:.9rem 0}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+strong{font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:.9rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;line-height:1.6;margin:1rem 0}
+pre code{background:none;padding:0}
+ol,ul{padding-left:1.4rem;margin:.9rem 0}
+li{margin:.35rem 0}
+.tablewrap{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:.85rem}
+.verdict{display:inline-block;font-size:.8rem;font-weight:500;padding:.1rem .55rem;border-radius:999px;white-space:nowrap}
+.v-no{background:color-mix(in srgb,var(--coral) 16%,transparent);color:var(--coral)}
+.v-yes{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal)}
+.v-open{background:color-mix(in srgb,var(--purple) 18%,transparent);color:var(--purple)}
+.sw{display:inline-block;width:.75em;height:.75em;border-radius:2px;vertical-align:-.05em;margin-right:.35em}
+.proof{border-left:3px solid var(--line);padding:.1rem 0 .1rem 1rem;margin:1rem 0}
+.note{font-size:.9rem;color:var(--muted)}
+figure{margin:1.75rem 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.panel{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.panel+.panel{margin-top:8px}
+.panel-tag{position:absolute;top:8px;left:10px;font-size:12px;color:var(--muted);pointer-events:none}
+.stage{width:100%;display:block}
+.cap{font-size:15px;color:var(--text);margin:10px 2px 8px;min-height:5.2em;line-height:1.65}
+.ctrls{display:flex;gap:8px;align-items:center}
+.ctrls button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:36px}
+.ctrls button:hover{border-color:var(--muted)}
+.stp{font-size:13px;color:var(--muted);margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:10px}
+.svg-t{font-size:14px;fill:var(--text)}
+.svg-ts{font-size:12px;fill:var(--muted)}
+.refs li{margin:.6rem 0}
+footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media (max-width:420px){body{font-size:16px}h1{font-size:1.6rem}h2{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>三個蘋果分給七個小朋友，只能切四刀</h1>
+<p class="lede">腦筋急轉彎的答案是榨成果汁。如果堅持要用切的，能不能分、要幾刀，完全取決於「一刀」和「量」的規則怎麼定。這一頁把每種規則下的答案整理在一起，附上證明、解法和三段動畫。</p>
+</header>
+
+<section id="summary">
+<p>每個小朋友應該拿到 <span class="num">3/7</span> 個蘋果。下表是各種規則下的結論，後面各節會逐一說明。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>規則</th><th>結論</th><th>刀數</th></tr></thead>
+<tbody>
+<tr><td>每刀只能切一個蘋果</td><td><span class="verdict v-no">不可能</span></td><td>至少要 6 刀</td></tr>
+<tr><td>只能憑對稱把東西對半切</td><td><span class="verdict v-no">不可能</span></td><td>切幾刀都不行</td></tr>
+<tr><td>可以精確測量任意實數長度，一刀可以穿過好幾個蘋果</td><td><span class="verdict v-yes">可以</span></td><td>2 刀</td></tr>
+<tr><td>只用尺規作圖，蘋果是球，刀與刀之間可以重新擺放</td><td><span class="verdict v-yes">可以</span></td><td>3 刀</td></tr>
+<tr><td>只用尺規作圖，兩刀</td><td><span class="verdict v-open">未解</span></td><td>—</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="impossible">
+<h2><span class="sec-no">01</span>兩種切不出來的規則</h2>
+<h3>每刀只能切一個蘋果</h3>
+<p>假設蘋果是凸的，每一刀是一個平面，切好的塊不能再分。</p>
+<div class="proof">
+<ol>
+<li>每人只拿 3/7，所以任何一塊都不能超過 3/7。</li>
+<li>一個蘋果要切成總和為 1、每塊都不超過 3/7 的幾塊，至少要 3 塊，因為 2 塊加起來最多只有 6/7。</li>
+<li>平面切凸體，一刀只能把它分成 2 塊，所以每個蘋果至少要切 2 刀。</li>
+<li>三個蘋果至少要 6 刀，比 4 刀多。</li>
+</ol>
+</div>
+<h3>只能憑對稱把東西對半切</h3>
+<p>如果不准測量，只能靠對稱、憑目測把一塊切成相等的兩半，那麼每一塊的大小永遠是 1/2<sup>k</sup>，每人拿到的總量就能寫成 <span class="mono">a/2ⁿ</span>。</p>
+<div class="proof">
+<p>如果 3/7 = a/2ⁿ，就會得到 3·2ⁿ = 7a，也就是 7 整除 3·2ⁿ。但 3·2ⁿ 的質因數只有 2 和 3，矛盾。</p>
+<p>就算還承認憑目測能切成三等份，每塊的分母也只會有 2 和 3，結論不變。要分出 3/7，就一定得有辦法切出 7 等份，而這正是「精確測量」。</p>
+</div>
+</section>
+
+<section id="real">
+<h2><span class="sec-no">02</span>可以精確測量：兩刀</h2>
+<p>假設三個蘋果一樣大，排成一直線，用兩個和這條線平行的平面一起切。每個蘋果都會被切成三塊：一側的小塊 1/7、中間的厚片 3/7、另一側的大塊 3/7。</p>
+<ul>
+<li>3 個小朋友各拿一塊大塊。</li>
+<li>3 個小朋友各拿一塊厚片。</li>
+<li>第 7 個小朋友拿 3 塊小塊，3 × 1/7 = 3/7。</li>
+</ul>
+<p>把蘋果近似成半徑 1 的球，兩刀大約在離球心 0.52 和 0.10 的地方，分別在球心的兩側。問題是這兩個位置算不出整齊的數：高度 h 的球冠占整顆球的 <span class="mono">h²(3−h)/4</span>，要切出 1/7 和 3/7，h 分別要滿足 <span class="mono">7h³ − 21h² + 4 = 0</span> 和 <span class="mono">7h³ − 21h² + 12 = 0</span>。兩個方程都沒有有理根，這兩個高度只能從三次方程解出來。這是阿基米德《論球與圓柱》第二卷第 4 命題的特例：用平面把球切成指定比例。阿基米德當年要借助圓錐曲線才解得出來。</p>
+<h3>為什麼不接受這個解</h3>
+<p>兩刀方案在數學上沒有錯，問題是它用的模型太強了。如果刀可以停在任何我們想要的位置，那不管有幾個蘋果、幾個人，永遠都分得成：一路切下去，切到剛好夠的地方停下來就好。在這種模型裡，題目只剩下數刀數，「7」這個數字一點作用都沒有，換成 11 或 13，解法完全一樣。一個好的限制應該讓題目留下值得想的東西。</p>
+<p>所以我們改用尺規作圖。這是古典幾何的標準：不用量，只靠有限的步驟，就能精確做到。在這個標準下，可以把一段長度平均分成 7 份，但不能要求刀「在剛好七分之一的地方停下來」。只能對半切太弱，怎麼切都分不成；隨便切太強，題目變得沒有內容；尺規剛好在中間，分得成，但得動點腦筋。</p>
+<p>分蛋糕的研究裡也有同樣的討論。常見的 Robertson–Webb 模型允許直接「在剛好分到某個份量的地方下刀」，等於預設手上就有這種萬能的刀。<a href="https://arxiv.org/pdf/1907.04810">Chèze</a> 則拿尺規作圖的三等分角問題來對照，主張分蛋糕問題應該先講清楚允許哪些操作。</p>
+</section>
+
+<section id="model">
+<h2><span class="sec-no">03</span>尺規作圖的模型</h2>
+<ul>
+<li><strong>蘋果</strong>：半徑 1 的球。</li>
+<li><strong>一刀</strong>：先把現有的所有塊任意擺放，再用一個平面切下去，平面穿過的每一塊都分成兩塊。</li>
+<li><strong>尺規</strong>：擺放位置和切面的參數都必須是可作圖數。有理數的高度可以用截線定理標出來。</li>
+<li><strong>目標</strong>：分成 7 份，每份正好是 3/7 個蘋果。</li>
+</ul>
+<p>用垂直於某條直徑的平面切，從高度 u 切到 v 的那一片，體積占整顆球的比例是</p>
+<pre><code>G(v) − G(u)，其中 G(u) = (3u − u³) / 4，  −1 ≤ u ≤ v ≤ 1</code></pre>
+<p>所以問題變成數論問題：找一組可作圖的高度（例如有理數），讓切出來的片湊得成 7 份 3/7。</p>
+</section>
+
+<section id="solution">
+<h2><span class="sec-no">04</span>三刀的解</h2>
+<p>每個蘋果都在高度 <span class="num">−5/7、−3/7、−2/7、−1/7、0、2/7、4/7</span> 切開，得到 8 片。以 1/686 個蘋果為單位，由下往上依序是：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>片</th><th>高度範圍</th><th>體積（÷686）</th><th>給誰</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>−1 到 −5/7</td><td>38</td><td><span class="sw" style="background:var(--teal)"></span>綠色那份</td></tr>
+<tr><td>2</td><td>−5/7 到 −3/7</td><td>98 = 1/7</td><td><span class="sw" style="background:var(--coral)"></span>第七位</td></tr>
+<tr><td>3</td><td>−3/7 到 −2/7</td><td>64</td><td><span class="sw" style="background:var(--teal)"></span>綠色那份</td></tr>
+<tr><td>4</td><td>−2/7 到 −1/7</td><td>70</td><td><span class="sw" style="background:var(--purple)"></span>紫色那份</td></tr>
+<tr><td>5</td><td>−1/7 到 0</td><td>73</td><td><span class="sw" style="background:var(--teal)"></span>綠色那份</td></tr>
+<tr><td>6</td><td>0 到 2/7</td><td>143</td><td><span class="sw" style="background:var(--purple)"></span>紫色那份</td></tr>
+<tr><td>7</td><td>2/7 到 4/7</td><td>119</td><td><span class="sw" style="background:var(--teal)"></span>綠色那份</td></tr>
+<tr><td>8</td><td>4/7 到 1</td><td>81</td><td><span class="sw" style="background:var(--purple)"></span>紫色那份</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>綠色：38 + 64 + 73 + 119 = 294 = 3/7。</li>
+<li>紫色：70 + 143 + 81 = 294 = 3/7。</li>
+<li>每個蘋果能讓兩個小朋友拿滿，剩下的第 2 片正好是 1/7。三片 1/7 湊給第七位。</li>
+</ul>
+<p>刀數要看能不能重新擺放。三個蘋果排成一排、中途不移動，要切 7 刀。每刀之間可以重新擺放的話，3 刀就夠（8 = 2³）：第一刀在 −1/7，之後每一刀都把每一塊按片數對半分，擺放時讓每塊要切的高度剛好對準刀面。</p>
+<p class="note">上面每一份我都用精確分數驗算過，結果都是 3/7。</p>
+
+<figure id="anim-a" aria-labelledby="anim-a-cap">
+<h3 class="sr-only" style="position:absolute;left:-9999px">二維動畫：尺規標出刻度，三刀切成八片，平分給七人</h3>
+<div class="panel"><canvas class="stage" style="height:320px"></canvas></div>
+<p class="cap" id="anim-a-cap"></p>
+<div class="ctrls"><button class="prev" aria-label="上一步">←</button><button class="play">▶ 播放</button><button class="next" aria-label="下一步">→</button><span class="stp"></span></div>
+<div class="legend"><span><span class="sw" style="background:var(--teal)"></span>第 1、3、5、7 片 = 3/7</span><span><span class="sw" style="background:var(--purple)"></span>第 4、6、8 片 = 3/7</span><span><span class="sw" style="background:var(--coral)"></span>第 2 片 = 1/7，也是刻度顏色</span></div>
+<figcaption>動畫一：側面剖面。步驟 1–5 用截線定理在直徑上分出 14 等份，再過分點作垂線得到記號；之後三刀切開，最後分給七個小朋友。三個蘋果切法相同，只畫一個。</figcaption>
+</figure>
+</section>
+
+<section id="threed">
+<h2><span class="sec-no">05</span>立體版</h2>
+<p>在三維空間裡，直徑上的分點要過它作一個和直徑垂直的平面，這個平面和球面交成一個圓，就是刀要沿著切的記號圈。三個蘋果的塊前後排成三列，第三刀切的是一整片 12 塊的方陣。</p>
+<figure id="anim-b">
+<div class="panel"><div class="wrap" style="height:340px;touch-action:pan-y;cursor:grab"></div></div>
+<p class="cap">起點：只知道球心和一條直徑（半徑當作 1）。球先畫成半透明，方便看裡面的作圖。水平拖曳可以旋轉。</p>
+<div class="ctrls"><button class="prev" aria-label="上一步">←</button><button class="play">▶ 播放</button><button class="next" aria-label="下一步">→</button><span class="stp"></span></div>
+<div class="legend"><span><span class="sw" style="background:var(--teal)"></span>第 1、3、5、7 片 = 3/7</span><span><span class="sw" style="background:var(--purple)"></span>第 4、6、8 片 = 3/7</span><span><span class="sw" style="background:var(--coral)"></span>第 2 片 = 1/7，也是記號顏色</span></div>
+<figcaption>動畫二：水平拖曳可以旋轉。半透明的灰色平面就是刀。最後一步是彩蛋。</figcaption>
+</figure>
+</section>
+
+<section id="practice">
+<h2><span class="sec-no">06</span>實際上怎麼在球上作記號</h2>
+<p>尺規作圖本來是平面的，在實心的球裡畫不了直線。好在不需要：只要在紙上作圖，再用圓規在球面上畫圓就行。</p>
+<p>圓規一腳固定在 N，張開距離 c，在球面上畫一圈。圈上每一點到 N 的直線距離都是 c，而球面上和 N 距離固定的點，剛好落在一個和直徑 NS 垂直的平面上。N、圈上的點 X、對面的 S 都在同一個大圓上，NS 是直徑，所以 X 那個角是直角，得到 <span class="mono">c² = D × t</span>。換成半徑 R、高度 u：<span class="mono">c = R√(2(1−u))</span>。</p>
+<figure>
+<svg width="100%" viewBox="0 0 380 310" role="img" style="max-width:420px;display:block;margin:0 auto"><title>圓規在球面上畫出的圓就是切面記號</title><desc>球的側面剖面：圓規一腳放在北極 N，另一腳張開距離 c，在球面上畫出的圓位於和直徑垂直的平面上；c 的平方等於直徑 D 乘以 N 到切面的距離 t。</desc>
+<circle cx="130" cy="150" r="90" fill="none" stroke="var(--muted)" stroke-width="1"/>
+<line x1="130" y1="127.5" x2="130" y2="240" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="4 4"/>
+<line x1="130" y1="60" x2="130" y2="127.5" stroke="var(--text)" stroke-width="1.2"/>
+<line x1="42.9" y1="127.5" x2="217.1" y2="127.5" stroke="#D85A30" stroke-width="2"/>
+<line x1="130" y1="60" x2="42.9" y2="127.5" stroke="#7F77DD" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="60" y1="30" x2="130" y2="60" stroke="#888780" stroke-width="2"/>
+<line x1="60" y1="30" x2="42.9" y2="127.5" stroke="#888780" stroke-width="2"/>
+<circle cx="60" cy="30" r="3.5" fill="#888780"/><circle cx="130" cy="60" r="3" fill="var(--text)"/><circle cx="42.9" cy="127.5" r="3" fill="#D85A30"/><circle cx="130" cy="240" r="2.5" fill="var(--muted)"/>
+<text class="svg-t" x="140" y="52" style="font-weight:500">N（任選一點）</text>
+<text class="svg-t" x="98" y="108">c</text><text class="svg-t" x="137" y="98">t</text><text class="svg-ts" x="138" y="256">S</text>
+<text class="svg-ts" x="230" y="124">圓規畫出的圓</text><text class="svg-ts" x="230" y="141">＝ 切面的記號</text>
+<text class="svg-t" x="190" y="276" text-anchor="middle">c² = D × t</text>
+<text class="svg-ts" x="190" y="296" text-anchor="middle">D 是直徑，t 是 N 到切面的距離</text>
+</svg>
+<figcaption>球的側面剖面。圓規的兩隻腳都在球外，只有尖端碰到球面。</figcaption>
+</figure>
+<h3>步驟</h3>
+<ol>
+<li><strong>任選一點 N 當北極。</strong>球面上每個點都可以當北極，不需要先找球心。</li>
+<li><strong>把球的大小搬到紙上。</strong>圓規以 N 為中心、任意開口 a，在球面上畫一圈。在圈上任取三點，量出兩兩之間的距離，在紙上作出三角形；它的外接圓半徑就是那一圈的半徑 r。再用 a、a、2r 三邊作等腰三角形，它的外接圓就是球的大圓。這是古典幾何裡「求實體球半徑」的老題目。</li>
+<li><strong>在紙上作出各個開口。</strong>在大圓的直徑上用截線定理分 14 等份，過 7 個分點作垂線交大圓，再量出北極（或南極）到各交點的距離。</li>
+<li><strong>回到蘋果上畫圈。</strong>上半部三圈（u = 4/7、2/7、0）從 N 畫，開口約 0.93R、1.20R、1.41R。下半部四圈改從南極 S 畫，開口是 <span class="mono">R√(2(1+u))</span>：u = −1/7、−2/7、−3/7、−5/7 分別約 1.31R、1.20R、1.07R、0.76R。這樣圓規最大只要張開到 √2R。找 S 的方法：在赤道圈上任取兩點，各用開口 √2R 畫圓，兩圓除了 N 之外的另一個交點就是 S。</li>
+</ol>
+<figure id="anim-c">
+<div class="panel"><div class="wrap" style="height:220px;touch-action:pan-y;cursor:grab"></div><span class="panel-tag">蘋果</span></div>
+<div class="panel"><canvas class="paper stage" style="height:236px"></canvas><span class="panel-tag">紙</span></div>
+<p class="cap">上面是蘋果，下面是紙。在蘋果上只用圓規畫圓、量距離；其他的尺規作圖都在紙上做。</p>
+<div class="ctrls"><button class="prev" aria-label="上一步">←</button><button class="play">▶ 播放</button><button class="next" aria-label="下一步">→</button><span class="stp"></span></div>
+<div class="legend"><span><span class="sw" style="background:var(--purple)"></span>用圓規量、搬的距離</span><span><span class="sw" style="background:var(--coral)"></span>刀的記號</span><span><span class="sw" style="background:var(--gray)"></span>輔助線</span></div>
+<figcaption>動畫三：上面是蘋果（可水平拖曳旋轉），下面是紙。中垂線、垂線的細部作圖，以及圓規在蘋果和紙之間搬距離的動作，都直接畫出結果。</figcaption>
+</figure>
+<p class="note">還剩下的理想化：假設刀能精確地沿著記號圈切出平面，以及「一刀同時切過 12 塊」時每塊的記號都能對齊同一個刀面。這兩件事屬於「怎麼切」的模型假設，尺規本身管不到。</p>
+</section>
+
+<section id="open">
+<h2><span class="sec-no">07</span>兩刀行不行：還沒解決</h2>
+<p>一刀最多切出 6 塊，比 7 份少，所以至少要兩刀。兩刀時每個蘋果最多 4 塊，共 12 塊；分成 7 份，至少有兩份只能拿一塊，所以一定要有一塊剛好是 3/7。這個論證不管怎麼切都成立。</p>
+<h3>3/7 的切片不難找</h3>
+<p>尺規作圖可以開根號，這讓條件寬鬆很多。設切片寬 s = v − u、中點和 t = u + v，「體積正好是 c」可以化成</p>
+<pre><code>t² = (12s − s³ − 16c) / (3s)</code></pre>
+<p>寬度 s 可以任意選（只要切片還落在球裡），選定以後，中點只要開一次根號就能作出來。例如寬度選 2/3：</p>
+<pre><code>u = 2√105/63 − 1/3   (≈ −0.008)
+v = 2√105/63 + 1/3   (≈  0.659)
+G(v) − G(u) = 3/7  （精確）</code></pre>
+<p>所以「一定要有一塊 3/7」不是障礙。</p>
+<h3>如果只准用有理數高度</h3>
+<p>高度全都是有理數時，體積正好是 c 的切片對應橢圓曲線 E_c : y² = x³ + 36x² − 6912c² 上的有理點。用 PARI/GP 算出來，c = 1/7、2/7、3/7 三條曲線的秩都是 1，撓子群都是平凡的，所以每一條都有無窮多個有理點。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>體積 c</th><th>秩</th><th>最簡單、又落在球內的切片</th></tr></thead>
+<tbody>
+<tr><td>1/7</td><td>1</td><td>[3/7, 5/7]</td></tr>
+<tr><td>2/7</td><td>1</td><td>[2/21, 11/21]</td></tr>
+<tr><td>3/7</td><td>1</td><td>生成元的 5 倍才落進球內，分母有 28 位數（見下）</td></tr>
+</tbody>
+</table></div>
+<pre><code>u = −1474980934324424517883889819 / 4434563289967511208712286187   (≈ −0.33261)
+v =  1138458227430975849467540119 / 4434563289967511208712286187   (≈  0.25672)
+G(v) − G(u) = 3/7  （精確）</code></pre>
+<p>有理數的 3/7 切片雖然存在，但允許開根號以後，其實不需要它們。</p>
+<h3>真正卡住的地方</h3>
+<p>最自然的兩刀方案是：每個蘋果先在高度 a 切開，再把下半塊切在 b、上半塊切在 c，讓 [b, a] 正好是 3/7、[a, c] 正好是 1/7。上下兩頂球冠加起來自動是 1 − 4/7 = 3/7，三片 1/7 再湊給第七個小朋友。問題是 a 同時出現在兩個條件裡：選好第一片的寬度、開根號解出 b 和 a 以後，c 只剩一個三次方程，沒有可以自由選的寬度了，一般來說開根號解不出來。</p>
+<p>這個困難是普遍的。用開根號來湊，每一條「某幾塊加起來是 3/7」的條件，都要花掉兩個還沒決定的切割高度：一個自由選，一個開根號解出來。7 份扣掉自動成立的那一份，是 6 條條件，總共要 12 個高度；但兩刀時每個蘋果最多切 3 次，三個蘋果最多只有 9 個高度。讓不同蘋果共用同樣的高度（相同或上下顛倒），可以讓某些條件重複，但高度也會跟著變少。</p>
+<h3>電腦搜尋</h3>
+<p>我把平行切、兩刀以內、允許共用高度的分法都搜了一遍，檢查每一種能不能排出「每條條件分到兩個新高度」的順序，也就是能不能逐步開根號解出來：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>切出的片數</th><th>分法</th><th>共用高度的方式</th><th>解得出來的</th></tr></thead>
+<tbody>
+<tr><td>12 片（每個蘋果切 3 次）</td><td>約 2.4 萬</td><td>約 3,150 萬</td><td>0</td></tr>
+<tr><td>11 片</td><td>946</td><td>約 3.8 萬</td><td>0</td></tr>
+<tr><td>10、9 片</td><td>極少</td><td>—</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>11 片以下的情況，連「條件數不能超過高度數的一半」都達不到。我對卡住原因的理解是：每一份的條件裡混著目標的 3/7，和每帶一頂球冠就多出來的 1/2；要讓條件互相重複，這兩種數字就得彼此抵消，但分母 7 和 2 湊不起來。</p>
+<h3>還沒排除的</h3>
+<ul>
+<li>搜尋只排除了「逐步開根號」這一類解法。理論上，可能還有其他比較迂迴的開根號方式。</li>
+<li>只涵蓋平行切。斜著切的時候，體積公式會出現反正切項；可能的方向是用 Baker 定理（對數線性型）推出每一份裡的超越部分必須互相抵消，剩下又是代數方程。這部分只有思路，還沒做完。</li>
+<li>共用高度的方式是從短的循環組合裡生成的，範圍很大，但不是字面上的全部。</li>
+</ul>
+<p>目前的判斷：平行切的兩刀幾乎可以確定做不到；如果兩刀真的做得到，最可能藏在斜切裡。</p>
+</section>
+
+<section id="refs">
+<h2><span class="sec-no">08</span>相關文獻</h2>
+<ul class="refs">
+<li>Archimedes，《論球與圓柱》第二卷第 4 命題：用平面把球切成指定體積比。<a href="https://legacy-www.math.harvard.edu/archive/archimedes09/pdf/ArchSphereCut.pdf">Mark Reeder 的講義（Harvard）</a>；<a href="https://mathworld.wolfram.com/ArchimedesProblem.html">MathWorld: Archimedes' Problem</a>。</li>
+<li>Reviel Netz, <a href="https://www.cambridge.org/core/books/transformation-of-mathematics-in-the-early-mediterranean-world/problem-in-the-world-of-archimedes/AEF08156F73E15B0F5E4EDCF6EF525C2">The problem in the world of Archimedes</a>，Cambridge University Press, 2004。</li>
+<li>Alexander Müller-Hermes, <a href="https://arxiv.org/abs/2008.11458v2">Cutting cakes and kissing circles</a>：用刀當直尺精確均分圓形蛋糕；標出圓心時，正 n 邊形可作圖就能切 n 等份。</li>
+<li>Guillaume Chèze, <a href="https://arxiv.org/pdf/1907.04810">Cake cutting: Explicit examples for impossibility results</a>：把三等分角看成公平分配問題。</li>
+<li>Cui, Dickerson, Durvasula, Gasarch 等, <a href="https://arxiv.org/pdf/1709.02452v1">The Muffin Problem</a>：m 個鬆餅分給 s 個學生、讓最小塊盡量大。(3, 7) 是其中一個實例。</li>
+<li><a href="https://en.wikipedia.org/wiki/Straightedge_and_compass_construction">Straightedge and compass construction</a>（Wikipedia）：可作圖數的代數刻畫。</li>
+</ul>
+</section>
+
+<footer>
+<p>計算方式：切片體積用精確分數驗算；橢圓曲線的秩和有理點用 PARI/GP 計算；窮舉搜尋用 Python 和 OR-Tools CP-SAT。這一頁是對話中逐步推出來的筆記，「未解」的部分是指我們沒有找到答案，不代表文獻裡一定沒有。</p>
+</footer>
+</main>
+
+<script>
+(()=>{
+const sec=document.getElementById('anim-a'),cv=sec.querySelector('canvas'),ctx=cv.getContext('2d'),capEl=sec.querySelector('.cap'),stpEl=sec.querySelector('.stp');
+const H=320,dpr=window.devicePixelRatio||1;let W=360;
+function size(){W=cv.clientWidth||360;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+size();
+const R0=Math.min(42,W*0.1),K=150,LAST=11;
+const BND=[-7,-5,-3,-2,-1,0,2,4,7].map(k=>k/7);
+const GRP=[0,2,0,1,0,1,0,1],VOL=[38,98,64,70,73,143,119,81];
+const COL=['#1D9E75','#7F77DD','#D85A30'],GRAY='#B4B2A9',MARK='#D85A30';
+const HI=[2,4,5,6,7,9,11];
+const CAPS=["起點：只知道球心和一條直徑，下端是 −1、上端是 1（半徑當作 1）。目標是在直徑上標出 −5/7、−3/7、−2/7、−1/7、0、2/7、4/7。",
+"用直尺從直徑下端畫一條任意方向的斜線。",
+"圓規張開任意固定寬度，沿斜線連續量出 14 段等長。",
+"用直尺把第 14 個點和直徑上端連起來。",
+"過其他各點畫這條線的平行線。要看的是它們碰到直徑的點，不是穿過圓周的地方。依截線定理，這些點把直徑分成 14 等份，每份 1/7；橘點是要切的 7 個高度。",
+"過直徑上的每個橘點作直徑的垂線，垂線碰到圓周的地方才是刀的記號。切面就是過這條垂線、與直徑垂直的平面。",
+"收起輔助線，蘋果上留下 7 個記號。之後每一刀都對準記號切。",
+"第 1 刀：把記號 −1/7 對準刀切開。",
+"重新擺放，切第 2 刀：下半塊切在 −3/7，上半塊切在 2/7。",
+"再擺一次，第 3 刀同時切過四塊：−5/7、−2/7、0、4/7。實際上三個蘋果的 12 塊排成一排，同一刀切下。",
+"拼回去共 8 片，數字單位是 1/686。綠色 38+64+73+119 = 294，紫色 70+143+81 = 294，各是 3/7；橘色 98 = 1/7。",
+"每個蘋果的綠色片給一位小朋友、紫色片給另一位，三片橘色的 1/7 湊給第七位。每人都是 294/686 = 3/7。"];
+let pieces=[],knife={on:false,x:0},guide=false,labels=false,kids=false,ticks=false,tok=0,cur=0;
+let con={ray:0,n:0,link:0,par:0,pa:1,perp:0,alpha:1};
+const geo=()=>{const Rb=Math.min(118,W*0.27),cx=Math.max(Rb+22,Math.min(W*0.28,W/2-60)),cy=160;const A={x:cx,y:cy+Rb},B={x:cx,y:cy-Rb};const P={x:Math.min(W-14,cx+330),y:A.y-78};return {Rb,cx,cy,A,B,P};};
+const fg=()=>getComputedStyle(capEl).color,fg2=()=>getComputedStyle(stpEl).color;
+function hx(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
+function mix(a,b,t){const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+function mk(u1,u2,cx,cy,s,a,c){const i=BND.findIndex(b=>Math.abs(b-u1)<1e-9);const g=(i>=0&&Math.abs(BND[i+1]-u2)<1e-9)?GRP[i]:-1;return {u1,u2,cx,cy,s,a:a??1,c:c??0,g,i};}
+function drawPiece(p){const r=R0*p.s,yt=p.cy-p.u2*r,yb=p.cy-p.u1*r;ctx.save();ctx.globalAlpha=p.a;ctx.beginPath();ctx.arc(p.cx,p.cy,r,0,2*Math.PI);ctx.clip();ctx.beginPath();ctx.rect(p.cx-r-2,yt,2*r+4,yb-yt);ctx.clip();ctx.fillStyle=p.g<0?GRAY:mix(GRAY,COL[p.g],p.c);ctx.fillRect(p.cx-r-2,yt,2*r+4,yb-yt);ctx.globalAlpha=p.a*0.45;ctx.strokeStyle=fg();ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.cx,p.cy,r-0.5,0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(p.cx-r,yt+0.5);ctx.lineTo(p.cx+r,yt+0.5);ctx.moveTo(p.cx-r,yb-0.5);ctx.lineTo(p.cx+r,yb-0.5);ctx.stroke();ctx.restore();
+if(ticks){ctx.save();ctx.globalAlpha=p.a;ctx.strokeStyle=MARK;ctx.lineWidth=2;ctx.beginPath();BND.slice(1,8).forEach(b=>{if(p.u1<b-1e-9&&b<p.u2-1e-9){const y=p.cy-b*r,xe=r*Math.sqrt(1-b*b);ctx.moveTo(p.cx-xe-5,y);ctx.lineTo(p.cx-xe+5,y);ctx.moveTo(p.cx+xe-5,y);ctx.lineTo(p.cx+xe+5,y);}});ctx.stroke();ctx.restore();}}
+function line(a,b,t){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);ctx.stroke();}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();}
+function drawCon(){if(con.alpha<=0)return;const g=geo(),font=getComputedStyle(capEl).fontFamily;ctx.save();ctx.globalAlpha=con.alpha;ctx.strokeStyle=fg();ctx.lineWidth=1.5;line(g.A,g.B,1);
+ctx.fillStyle=fg();ctx.font='12px '+font;ctx.textBaseline='middle';ctx.fillText('−1',g.A.x-22,g.A.y+2);ctx.fillText('1',g.B.x-16,g.B.y-2);
+const pt=k=>({x:g.A.x+(g.P.x-g.A.x)*k/14,y:g.A.y+(g.P.y-g.A.y)*k/14});
+ctx.strokeStyle=fg2();ctx.lineWidth=1;ctx.globalAlpha=con.alpha*con.pa;if(con.ray>0)line(g.A,g.P,con.ray);
+const ang=Math.atan2(g.P.y-g.A.y,g.P.x-g.A.x),step=Math.hypot(g.P.x-g.A.x,g.P.y-g.A.y)/14;
+const nn=Math.floor(con.n+1e-6);for(let k=1;k<=nn;k++){const c=pt(k-1),q=pt(k);ctx.strokeStyle=fg2();ctx.beginPath();ctx.arc(c.x,c.y,step,ang-0.4,ang+0.4);ctx.stroke();dot(q.x,q.y,2.2,fg());}
+if(con.n>nn+0.05&&nn<14){const c=pt(nn);ctx.strokeStyle=fg2();ctx.beginPath();ctx.arc(c.x,c.y,step,ang-0.4,ang-0.4+0.8*(con.n-nn));ctx.stroke();}
+if(con.link>0){ctx.strokeStyle=fg();line(pt(14),g.B,con.link);}
+if(con.par>0){for(let k=1;k<14;k++){const d={x:g.A.x,y:g.A.y-k*2*g.Rb/14};const hi=HI.includes(k);ctx.strokeStyle=hi?MARK:fg2();ctx.lineWidth=hi?1.6:0.8;ctx.globalAlpha=con.alpha*con.pa*(hi?1:0.6);line(pt(k),d,con.par);}
+if(con.par>0.98){ctx.globalAlpha=con.alpha;for(let k=1;k<14;k++){const y=g.A.y-k*2*g.Rb/14;const hi=HI.includes(k);dot(g.A.x,y,hi?3.4:2,hi?MARK:fg());}}}
+if(con.perp>0){ctx.globalAlpha=con.alpha;ctx.strokeStyle=MARK;ctx.lineWidth=1.6;HI.forEach(k=>{const u=-1+k/7,y=g.cy-u*g.Rb,xe=g.Rb*Math.sqrt(1-u*u)*con.perp;ctx.beginPath();ctx.moveTo(g.cx-xe,y);ctx.lineTo(g.cx+xe,y);ctx.stroke();});}
+ctx.restore();}
+function draw(){ctx.clearRect(0,0,W,H);const font=getComputedStyle(capEl).fontFamily;
+if(guide){ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=fg2();ctx.globalAlpha=0.6;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,K+0.5);ctx.lineTo(W,K+0.5);ctx.stroke();ctx.restore();}
+pieces.forEach(drawPiece);drawCon();
+if(knife.on){ctx.save();ctx.strokeStyle=fg();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,K);ctx.lineTo(knife.x,K);ctx.stroke();ctx.restore();}
+if(labels){ctx.save();ctx.font='12px '+font;ctx.textBaseline='middle';pieces.forEach(p=>{if(p.g<0)return;const r=R0*p.s;ctx.fillStyle=COL[p.g];ctx.fillText(String(VOL[p.i]),p.cx+r+12,p.cy-(p.u1+p.u2)/2*r);});ctx.restore();}
+if(kids){ctx.save();ctx.font='12px '+font;ctx.textAlign='center';for(let j=0;j<7;j++){const x=W*(j+0.5)/7;ctx.fillStyle=fg();ctx.fillText('3/7',x,288);ctx.fillStyle=fg2();ctx.fillText((j+1)+'號',x,306);}ctx.restore();}}
+function tween(tg,dur,t){const st=tg.map(o=>{const f={};for(const k in o.q)f[k]=o.p[k];return f;});
+if(dur<=0){tg.forEach(o=>Object.assign(o.p,o.q));draw();return Promise.resolve();}
+return new Promise(res=>{const t0=performance.now();function fr(now){if(t!==tok)return res();const e=Math.min(1,(now-t0)/dur),k=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;tg.forEach((o,i)=>{for(const q in o.q)o.p[q]=st[i][q]+(o.q[q]-st[i][q])*k;});draw();if(e<1)requestAnimationFrame(fr);else res();}requestAnimationFrame(fr);});}
+function linear(o,key,to,dur,t){if(dur<=0){o[key]=to;draw();return Promise.resolve();}const from=o[key];return new Promise(res=>{const t0=performance.now();function fr(now){if(t!==tok)return res();const e=Math.min(1,(now-t0)/dur);o[key]=from+(to-from)*e;draw();if(e<1)requestAnimationFrame(fr);else res();}requestAnimationFrame(fr);});}
+const pause=(ms,fast)=>fast?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+async function round(cuts,t,fast){const n=pieces.length;guide=true;
+await tween(pieces.map((p,i)=>({p,q:{cx:W*(i+0.5)/n,cy:K+cuts[i]*R0*p.s}})),fast?0:900,t);if(t!==tok)return;
+knife.on=true;knife.x=fast?W:0;if(!fast)await tween([{p:knife,q:{x:W}}],700,t);if(t!==tok)return;
+const np=[];pieces.forEach((p,i)=>{const u=cuts[i];np.push(mk(p.u1,u,p.cx,p.cy,p.s),mk(u,p.u2,p.cx,p.cy,p.s));});pieces=np;draw();
+await tween(pieces.map((p,i)=>({p,q:{cy:p.cy+(i%2?-4:4)}})),fast?0:450,t);knife.on=false;draw();}
+function reset(){const g=geo();pieces=[mk(-1,1,g.cx,g.cy,g.Rb/R0)];con={ray:0,n:0,link:0,par:0,pa:1,perp:0,alpha:1};knife.on=false;guide=false;labels=false;kids=false;ticks=false;draw();}
+const STEPS=[null,
+(t,f)=>tween([{p:con,q:{ray:1}}],f?0:900,t),
+(t,f)=>linear(con,'n',14,f?0:3200,t),
+(t,f)=>tween([{p:con,q:{link:1}}],f?0:800,t),
+(t,f)=>tween([{p:con,q:{par:1}}],f?0:1400,t),
+async(t,f)=>{await tween([{p:con,q:{pa:0.2}}],f?0:500,t);if(t!==tok)return;await tween([{p:con,q:{perp:1}}],f?0:1100,t);if(t!==tok)return;ticks=true;draw();},
+async(t,f)=>{await tween([{p:con,q:{alpha:0}}],f?0:600,t);if(t!==tok)return;guide=true;await tween(pieces.map(p=>({p,q:{cx:W/2,cy:K,s:1}})),f?0:1000,t);},
+(t,f)=>round([-1/7],t,f),
+(t,f)=>round([-3/7,2/7],t,f),
+(t,f)=>round([-5/7,-2/7,0,4/7],t,f),
+async(t,f)=>{guide=false;await tween(pieces.map((p,i)=>({p,q:{cx:W*0.38,cy:K-(i-3.5)*3,s:Math.min(1.7,64/R0),c:1}})),f?0:1200,t);if(t!==tok)return;labels=true;draw();},
+async(t,f)=>{labels=false;guide=false;const s=Math.min(0.6,23/R0),ay=72,ax=[W/6,W/2,5*W/6];
+await tween(pieces.map((p,i)=>({p,q:{cx:ax[1],cy:ay-(i-3.5)*1.5,s}})),f?0:900,t);if(t!==tok)return;
+const extra=[];[0,2].forEach(a=>{for(let i=0;i<8;i++)extra.push(Object.assign(mk(BND[i],BND[i+1],ax[a],ay-(i-3.5)*1.5,s,0,1),{ap:a}));});
+pieces.forEach(p=>p.ap=1);pieces=[...extra.slice(0,8),...pieces,...extra.slice(8)];
+await tween(extra.map(p=>({p,q:{a:1}})),f?0:600,t);if(t!==tok)return;await pause(400,f);if(t!==tok)return;
+kids=true;const pile=[[],[],[],[],[],[],[]];pieces.forEach(p=>{const k=p.g===2?6:2*p.ap+(p.g===0?0:1);pile[k].push(p);});
+const tg=[];pile.forEach((ps,j)=>{const x=W*(j+0.5)/7;const hs=ps.map(p=>(p.u2-p.u1)*R0*s);const tot=hs.reduce((a,b)=>a+b,0)+(ps.length-1);let y=240+tot/2;ps.forEach((p,k)=>{const ym=y-hs[k]/2;y-=hs[k]+1;tg.push({p,q:{cx:x,cy:ym+(p.u1+p.u2)/2*R0*s}});});});
+await tween(tg,f?0:1600,t);}];
+function show(){capEl.textContent=CAPS[cur];stpEl.textContent='步驟 '+cur+' / '+LAST;}
+async function rebuild(k,t){reset();for(let i=1;i<=k;i++)await STEPS[i](t,true);}
+async function go(k){const t=++tok;if(k<0||k>LAST)return;
+if(k===cur+1){await rebuild(cur,t);cur=k;show();await STEPS[k](t,false);}else{cur=k;show();await rebuild(k,t);}}
+async function play(){const t=++tok;if(cur>=LAST){cur=0;}await rebuild(cur,t);show();
+while(cur<LAST&&t===tok){await pause(cur===0?900:600,false);if(t!==tok)return;cur++;show();await STEPS[cur](t,false);}}
+sec.querySelector('.prev').onclick=()=>go(cur-1);
+sec.querySelector('.next').onclick=()=>go(cur+1);
+sec.querySelector('.play').onclick=play;
+window.addEventListener('resize',()=>{size();const t=++tok;rebuild(cur,t);});
+reset();show();
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const sec=document.getElementById('anim-b'),wrap=sec.querySelector('.wrap'),capEl=sec.querySelector('.cap'),stpEl=sec.querySelector('.stp');
+const HH=340,Wd=()=>wrap.clientWidth||360,LAST=12;
+const CAPS=["起點：只知道球心和一條直徑（半徑當作 1）。球先畫成半透明，方便看裡面的作圖。水平拖曳可以旋轉。",
+"在通過直徑的平面上，用直尺從直徑下端畫一條斜線。",
+"圓規張開固定寬度，沿斜線連續量出 14 段等長。",
+"把第 14 個點和直徑上端連起來。",
+"過其他各點畫平行線。它們碰到直徑的點把直徑分成 14 等份，每份 1/7；橘點是要切的 7 個高度。",
+"過每個橘點作和直徑垂直的平面。平面和球面交成一圈，這圈就是刀的記號。",
+"三個蘋果都照同樣方法畫好 7 圈記號，收起輔助線。",
+"第 1 刀：三個蘋果排好，讓記號 −1/7 都對準刀面，一刀切下。",
+"重新擺成 6 塊，第 2 刀：下半塊對準 −3/7，上半塊對準 2/7。",
+"再擺成 12 塊，第 3 刀同時切過全部：−5/7、−2/7、0、4/7。",
+"每個蘋果都成了 8 片（單位 1/686）。綠色 38+64+73+119 = 294，紫色 70+143+81 = 294，各是 3/7；橘色 98 = 1/7。",
+"每個蘋果的綠色片給一位小朋友、紫色片給另一位，三片橘色湊給第七位。每人都是 3/7。",
+"彩蛋：網路上流傳的另一個答案。還剩一刀，就把七個小朋友排成一排，一刀「刀掉」四個，剩下三個人剛好一人一顆。還好我們的刀只是一個平面。"];
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){capEl.textContent='這個瀏覽器無法顯示 3D（WebGL 不可用）。';throw e;}
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(Wd(),HH);renderer.domElement.style.display='block';wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,Wd()/HH,0.1,100);
+const CAM={near:{p:[0,0.9,5.8],l:[0.75,0,0]},far:{p:[0,5.2,12.5],l:[0,-0.3,0]},kid:{p:[0,5.6,12.2],l:[0,-0.5,1.0]}};
+const camP=new THREE.Vector3(),camL=new THREE.Vector3();
+scene.add(new THREE.HemisphereLight(0xffffff,0x7a7a7a,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(3,6,5);scene.add(dl);
+const root=new THREE.Group();scene.add(root);
+const pieceRoot=new THREE.Group(),kidsG=new THREE.Group(),con=new THREE.Group();root.add(pieceRoot,kidsG,con);
+const GRAYC=new THREE.Color('#B4B2A9'),COLS=['#1D9E75','#7F77DD','#D85A30'].map(c=>new THREE.Color(c)),MARKC=new THREE.Color('#D85A30'),LINEC=new THREE.Color('#888780'),DOTC=new THREE.Color('#5F5E5A');
+const BND=[-7,-5,-3,-2,-1,0,2,4,7].map(k=>k/7),GRP=[0,2,0,1,0,1,0,1],MARKS=BND.slice(1,8),HI=[2,4,5,6,7,9,11];
+let pieces=[],tok=0,cur=0,ticks=false,cs;
+function slabGeo(u1,u2){const pts=[];const rr=y=>Math.sqrt(Math.max(0,1-y*y));if(rr(u1)>1e-6)pts.push(new THREE.Vector2(0,u1));const n=Math.max(4,Math.ceil((u2-u1)*30));for(let i=0;i<=n;i++){const y=u1+(u2-u1)*i/n;pts.push(new THREE.Vector2(rr(y),y));}if(rr(u2)>1e-6)pts.push(new THREE.Vector2(0,u2));return new THREE.LatheGeometry(pts,56);}
+function makePiece(u1,u2,a,pos,op){const i=BND.findIndex(b=>Math.abs(b-u1)<1e-9);const g=(i>=0&&Math.abs(BND[i+1]-u2)<1e-9)?GRP[i]:-1;
+const mat=new THREE.MeshStandardMaterial({color:GRAYC.clone(),roughness:0.6,metalness:0,transparent:true,opacity:1,side:THREE.DoubleSide});
+const grp=new THREE.Group();grp.add(new THREE.Mesh(slabGeo(u1,u2),mat));
+const rmat=new THREE.LineBasicMaterial({color:MARKC,transparent:true});const rings=[];
+MARKS.forEach(m=>{if(u1<m-1e-9&&m<u2-1e-9){const r=Math.sqrt(1-m*m)*1.008,pts=[];for(let k=0;k<=64;k++){const th=k/64*Math.PI*2;pts.push(new THREE.Vector3(r*Math.cos(th),m,r*Math.sin(th)));}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),rmat);l.visible=ticks;grp.add(l);rings.push(l);}});
+if(pos)grp.position.copy(pos);pieceRoot.add(grp);const p={u1,u2,a,g,i,grp,mat,rmat,rings,c:0,sep:0};setOp(p,op??1);pieces.push(p);return p;}
+function setColor(p,c){p.c=c;p.mat.color.copy(GRAYC).lerp(p.g<0?GRAYC:COLS[p.g],c);}
+function setOp(p,o){p.mat.opacity=o;p.mat.depthWrite=o>0.99;p.rmat.opacity=Math.min(1,o/0.28);}
+function removePiece(p){pieceRoot.remove(p.grp);p.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();});p.mat.dispose();p.rmat.dispose();}
+function showTicks(v){ticks=v;pieces.forEach(p=>p.rings.forEach(r=>r.visible=v));}
+const A=new THREE.Vector3(0,-1,0),Bp=new THREE.Vector3(0,1,0),P=new THREE.Vector3(2.4,-0.25,0),PT=k=>A.clone().lerp(P,k/14);
+function mkLine(color){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true}));con.add(l);return l;}
+function setSeg(l,a,b,t){const e=a.clone().lerp(b,t);l.geometry.attributes.position.array.set([a.x,a.y,a.z,e.x,e.y,e.z]);l.geometry.attributes.position.needsUpdate=true;l.geometry.computeBoundingSphere();l.visible=t>0.001;}
+const diam=mkLine(DOTC),ray=mkLine(LINEC),link=mkLine(LINEC);setSeg(diam,A,Bp,1);
+const step=A.distanceTo(P)/14,ang=Math.atan2(P.y-A.y,P.x-A.x);
+const arcs=[],pts=[];for(let k=1;k<=14;k++){const c=PT(k-1),ap=[];for(let j=0;j<=16;j++){const th=ang-0.4+0.8*j/16;ap.push(new THREE.Vector3(c.x+step*Math.cos(th),c.y+step*Math.sin(th),0));}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(ap),new THREE.LineBasicMaterial({color:LINEC,transparent:true}));con.add(l);arcs.push(l);const s=new THREE.Mesh(new THREE.SphereGeometry(0.03,12,8),new THREE.MeshBasicMaterial({color:DOTC,transparent:true}));s.position.copy(PT(k));con.add(s);pts.push(s);}
+const pars=[],ddots=[];for(let k=1;k<14;k++){const hi=HI.includes(k);pars.push(mkLine(hi?MARKC:LINEC));const d=new THREE.Mesh(new THREE.SphereGeometry(hi?0.05:0.03,12,8),new THREE.MeshBasicMaterial({color:hi?MARKC:DOTC,transparent:true}));d.position.set(0,-1+k/7,0);con.add(d);ddots.push(d);}
+const discs=HI.map(k=>{const u=-1+k/7;const m=new THREE.Mesh(new THREE.CircleGeometry(Math.sqrt(1-u*u),48),new THREE.MeshBasicMaterial({color:MARKC,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=u;con.add(m);return m;});
+function applyCon(){con.visible=cs.alpha>0.001;const o=cs.alpha*cs.pa;diam.material.opacity=cs.alpha;
+setSeg(ray,A,P,cs.ray);ray.material.opacity=o;
+const nn=Math.floor(cs.n+1e-6);arcs.forEach((l,i)=>{const k=i+1;l.visible=k<=nn||(k===nn+1&&cs.n>nn+0.02);l.geometry.setDrawRange(0,k<=nn?17:Math.max(2,Math.round(17*(cs.n-nn))));l.material.opacity=o;});
+pts.forEach((s,i)=>{s.visible=i+1<=nn;s.material.opacity=o;});
+setSeg(link,PT(14),Bp,cs.link);link.material.opacity=o;
+pars.forEach((l,i)=>{const k=i+1;setSeg(l,PT(k),new THREE.Vector3(0,-1+k/7,0),cs.par);l.material.opacity=o*(HI.includes(k)?1:0.6);});
+ddots.forEach(d=>{d.visible=cs.par>0.98;d.material.opacity=cs.alpha;});
+discs.forEach(d=>{d.visible=cs.perp>0.001;d.scale.setScalar(Math.max(0.001,cs.perp));d.material.opacity=0.3*cs.alpha;});}
+const knife=new THREE.Mesh(new THREE.PlaneGeometry(11,8.5),new THREE.MeshBasicMaterial({color:0x888780,transparent:true,opacity:0.25,side:THREE.DoubleSide,depthWrite:false}));knife.rotation.x=-Math.PI/2;knife.visible=false;root.add(knife);
+const knife2=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.4),new THREE.MeshBasicMaterial({color:0x888780,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));knife2.rotation.y=Math.PI/2;knife2.visible=false;root.add(knife2);
+const ease=e=>e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;
+function anim(dur,t,fn,lin){if(dur<=0){fn(1);return Promise.resolve();}return new Promise(res=>{const t0=performance.now();function fr(now){if(t!==tok)return res();const e=Math.min(1,(now-t0)/dur);fn(lin?e:ease(e));if(e<1)requestAnimationFrame(fr);else res();}requestAnimationFrame(fr);});}
+function lerpCon(to,dur,t,lin){const from={};for(const k in to)from[k]=cs[k];return anim(dur,t,k=>{for(const q in to)cs[q]=from[q]+(to[q]-from[q])*k;applyCon();},lin);}
+function moveCam(name,dur,t){const p0=camP.clone(),l0=camL.clone(),p1=new THREE.Vector3(...CAM[name].p),l1=new THREE.Vector3(...CAM[name].l);return anim(dur,t,k=>{camP.copy(p0).lerp(p1,k);camL.copy(l0).lerp(l1,k);});}
+function movePieces(tg,dur,t){const st=tg.map(o=>({pos:o.p.grp.position.clone(),s:o.p.grp.scale.x,c:o.p.c,op:o.p.mat.opacity}));
+return anim(dur,t,k=>{tg.forEach((o,i)=>{const S=st[i];if(o.pos){o.p.grp.position.copy(S.pos).lerp(o.pos,k);if(o.lift)o.p.grp.position.y+=Math.sin(Math.PI*k)*o.lift;}if(o.s!=null)o.p.grp.scale.setScalar(S.s+(o.s-S.s)*k);if(o.c!=null)setColor(o.p,S.c+(o.c-S.c)*k);if(o.op!=null)setOp(o.p,S.op+(o.op-S.op)*k);});});}
+const pause=(ms,f)=>f?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const RULE=[[-1,1,-1/7],[-1,-1/7,-3/7],[-1/7,1,2/7],[-1,-3/7,-5/7],[-3/7,-1/7,-2/7],[-1/7,2/7,0],[2/7,1,4/7]];
+const cutOf=p=>{const r=RULE.find(r=>Math.abs(r[0]-p.u1)<1e-9&&Math.abs(r[1]-p.u2)<1e-9);return r?r[2]:0;};
+async function round(t,f){const tg=[];[0,1,2].forEach(a=>{const ps=pieces.filter(p=>p.a===a).sort((x,y)=>x.u1-y.u1),n=ps.length;ps.forEach((p,j)=>tg.push({p,pos:new THREE.Vector3((j-(n-1)/2)*2.3,-cutOf(p),(a-1)*2.4)}));});
+await movePieces(tg,f?0:1000,t);if(t!==tok)return;
+knife.visible=true;await anim(f?0:800,t,k=>{knife.position.x=-12+12*k;});if(t!==tok)return;
+const old=pieces;pieces=[];old.forEach(p=>{const u=cutOf(p),pos=p.grp.position.clone();makePiece(p.u1,u,p.a,pos).sep=-0.09;makePiece(u,p.u2,p.a,pos).sep=0.09;removePiece(p);});
+await movePieces(pieces.map(p=>({p,pos:p.grp.position.clone().add(new THREE.Vector3(0,p.sep,0))})),f?0:450,t);if(t!==tok)return;
+await anim(f?0:600,t,k=>{knife.position.x=12*k;});knife.visible=false;}
+function label(text,pos){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle=getComputedStyle(capEl).color;g.font='500 34px '+getComputedStyle(capEl).fontFamily;g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,32);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(0.8,0.4,1);sp.position.copy(pos);kidsG.add(sp);}
+function reset(){pieces.slice().forEach(removePiece);pieces=[];ticks=false;kidsG.clear();knife.visible=false;
+cs={ray:0,n:0,link:0,par:0,pa:1,perp:0,alpha:1};applyCon();setOp(makePiece(-1,1,1,new THREE.Vector3(0,0,0)),0.28);
+camP.set(...CAM.near.p);camL.set(...CAM.near.l);knife2.visible=false;}
+const STEPS=[null,
+(t,f)=>lerpCon({ray:1},f?0:900,t),
+(t,f)=>lerpCon({n:14},f?0:3200,t,true),
+(t,f)=>lerpCon({link:1},f?0:800,t),
+(t,f)=>lerpCon({par:1},f?0:1400,t),
+async(t,f)=>{await lerpCon({pa:0.15},f?0:500,t);if(t!==tok)return;await lerpCon({perp:1},f?0:1100,t);if(t!==tok)return;showTicks(true);},
+async(t,f)=>{const m=pieces[0];await Promise.all([lerpCon({alpha:0},f?0:900,t),movePieces([{p:m,op:1}],f?0:900,t),moveCam('far',f?0:1300,t)]);if(t!==tok)return;
+const others=[0,2].map(a=>makePiece(-1,1,a,new THREE.Vector3((a-1)*2.6,0,0),0));await movePieces(others.map(p=>({p,op:1})),f?0:700,t);},
+(t,f)=>round(t,f),(t,f)=>round(t,f),(t,f)=>round(t,f),
+async(t,f)=>{showTicks(false);const tg=[];[0,1,2].forEach(a=>{pieces.filter(p=>p.a===a).sort((x,y)=>x.u1-y.u1).forEach((p,r)=>tg.push({p,pos:new THREE.Vector3((a-1)*2.6,(r-3.5)*0.07,0),c:1}));});await movePieces(tg,f?0:1300,t);},
+async(t,f)=>{for(let j=0;j<7;j++){const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.04,40),new THREE.MeshStandardMaterial({color:0xD3D1C7,roughness:0.8}));pl.position.set((j-3)*1.15,-0.98,2.6);kidsG.add(pl);}
+await moveCam('kid',f?0:900,t);if(t!==tok)return;
+const pile=[[],[],[],[],[],[],[]];pieces.forEach(p=>{const k=p.g===2?6:2*p.a+(p.g===0?0:1);pile[k].push(p);});
+const tg=[];pile.forEach((ps,j)=>{let y=-0.96;ps.forEach((p,i)=>{const h=(p.u2-p.u1)*0.5;tg.push({p,pos:new THREE.Vector3((j-3)*1.15,y+h/2-(p.u1+p.u2)/2*0.5,2.6),s:0.5,lift:1.4});y+=h+0.03;});});
+await movePieces(tg,f?0:1800,t);if(t!==tok)return;for(let j=0;j<7;j++)label('3/7',new THREE.Vector3((j-3)*1.15,-1.2,3.35));},
+async(t,f)=>{pieces.slice().forEach(removePiece);pieces=[];kidsG.clear();
+const pawns=[];for(let j=0;j<7;j++){const m=new THREE.MeshStandardMaterial({color:0xB4B2A9,roughness:0.6,transparent:true,opacity:1});const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.22,0.55,24),m);body.position.y=-0.705;const head=new THREE.Mesh(new THREE.SphereGeometry(0.17,20,14),m);head.position.y=-0.27;g.add(body,head);g.position.set((j-3)*1.15,0,2.6);kidsG.add(g);pawns.push({g,m});}
+const apples=[0,1,2].map(a=>makePiece(-1,1,a,new THREE.Vector3((a-1)*2.6,0,0)));
+await moveCam('kid',f?0:700,t);if(t!==tok)return;
+knife2.visible=true;knife2.position.set(-5.5,-0.5,2.6);
+await anim(f?0:1600,t,k=>{const x=-5.5+(0.575+5.5)*k;knife2.position.x=x;pawns.forEach(p=>{if(p.g.position.x<x){p.m.opacity=Math.max(0.12,p.m.opacity-0.08);p.m.depthWrite=false;}});});
+pawns.forEach((p,j)=>{if(j<4){p.m.opacity=0.12;p.m.depthWrite=false;}});
+await anim(f?0:400,t,k=>{knife2.material.opacity=0.3*(1-k);});knife2.visible=false;knife2.material.opacity=0.3;if(t!==tok)return;
+await movePieces(apples.map((p,i)=>({p,pos:new THREE.Vector3((i+1)*1.15,0.32,2.6),s:0.4,lift:1.2})),f?0:1400,t);}];
+function show(){capEl.textContent=CAPS[cur];stpEl.textContent='步驟 '+cur+' / '+LAST;}
+async function rebuild(k,t){reset();for(let i=1;i<=k;i++)await STEPS[i](t,true);}
+async function go(k){const t=++tok;if(k<0||k>LAST)return;if(k===cur+1){await rebuild(cur,t);cur=k;show();await STEPS[k](t,false);}else{cur=k;show();await rebuild(k,t);}}
+async function play(){const t=++tok;if(cur>=LAST)cur=0;await rebuild(cur,t);show();while(cur<LAST&&t===tok){await pause(cur===0?900:600,false);if(t!==tok)return;cur++;show();await STEPS[cur](t,false);}}
+sec.querySelector('.prev').onclick=()=>go(cur-1);
+sec.querySelector('.next').onclick=()=>go(cur+1);
+sec.querySelector('.play').onclick=play;
+const el=renderer.domElement;let drag=null;
+el.addEventListener('pointerdown',e=>{drag={x:e.clientX,ry:root.rotation.y};wrap.style.cursor='grabbing';});
+window.addEventListener('pointermove',e=>{if(drag)root.rotation.y=drag.ry+(e.clientX-drag.x)*0.01;});
+window.addEventListener('pointerup',()=>{if(drag){drag=null;wrap.style.cursor='grab';}});
+window.addEventListener('resize',()=>{renderer.setSize(Wd(),HH);camera.aspect=Wd()/HH;camera.updateProjectionMatrix();});
+let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting;}).observe(wrap);
+function loop(){if(visible){camera.position.copy(camP);camera.lookAt(camL);renderer.render(scene,camera);}requestAnimationFrame(loop);}
+reset();show();loop();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const sec=document.getElementById('anim-c'),wrap=sec.querySelector('.wrap'),pc=sec.querySelector('.paper'),pctx=pc.getContext('2d'),capEl=sec.querySelector('.cap'),stpEl=sec.querySelector('.stp');
+const H3=220,HP=236,LAST=10,dpr=window.devicePixelRatio||1;
+const CAPS=["上面是蘋果，下面是紙。在蘋果上只用圓規畫圓、量距離；其他的尺規作圖都在紙上做。",
+"在蘋果上任選一點當北極 N。",
+"圓規以 N 為中心、任意開口 a，在蘋果表面畫一圈。",
+"在這一圈上任取三點，用圓規量出兩兩之間的距離。",
+"在紙上用這三個距離作出三角形，再用兩條中垂線找出外接圓。它的半徑 r 就是蘋果上那一圈的半徑。",
+"以 a、a、2r 為三邊作等腰三角形，它的外接圓就是蘋果的大圓。頂點 N′ 對應北極，畫出直徑後另一端是 S′。",
+"在直徑 N′S′ 上用截線定理分成 14 等份，過 7 個要切的分點作垂線，交大圓於 7 個點。",
+"量出 N′ 到上面 3 個交點、S′ 到下面 4 個交點的距離。這 7 段就是圓規在蘋果上要用的開口，最大的是赤道那段 √2R。",
+"回到蘋果：用赤道那段開口從 N 畫出赤道。在赤道上取兩點，各用同樣開口畫圓，兩圓除了 N 之外的交點就是南極 S。",
+"從 N 用另外 2 個開口畫圈（赤道本身就是 u = 0 那圈），再翻到下面，從 S 用剩下 4 個開口畫圈。",
+"7 圈記號完成，輔助線收起。三個蘋果都用同一組開口畫，接著就能照前面的動畫下刀。"];
+const UA=0.595,AA=Math.sqrt(2*(1-UA)),RS=Math.sqrt(1-UA*UA),ANG=[200,330,80].map(d=>d*Math.PI/180);
+const HI=[2,4,5,6,7,9,11],MARKU=[4/7,2/7,0,-1/7,-2/7,-3/7,-5/7];
+const PUR='#7F77DD',COR='#D85A30',GR3='#5F5E5A';
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){capEl.textContent='這個瀏覽器無法顯示 3D（WebGL 不可用）。';throw e;}
+renderer.setPixelRatio(Math.min(2,dpr));renderer.setSize(wrap.clientWidth||360,H3);renderer.domElement.style.display='block';wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,(wrap.clientWidth||360)/H3,0.1,50);camera.position.set(2.2,1.6,4.2);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.15));const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(3,5,4);scene.add(dl);
+const root=new THREE.Group();scene.add(root);
+root.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.MeshStandardMaterial({color:0xD3D1C7,roughness:0.75})));
+const dyn=new THREE.Group();root.add(dyn);
+const N=new THREE.Vector3(0,1,0),SV=new THREE.Vector3(0,-1,0);
+function frame(C){const e1=(Math.abs(C.y)<0.9?new THREE.Vector3().crossVectors(C,new THREE.Vector3(0,1,0)):new THREE.Vector3().crossVectors(C,new THREE.Vector3(1,0,0))).normalize();return {e1,e2:new THREE.Vector3().crossVectors(C,e1)};}
+function circPt(C,c,th,s){const u0=1-c*c/2,rho=Math.sqrt(Math.max(0,1-u0*u0)),f=frame(C);return C.clone().multiplyScalar(u0).addScaledVector(f.e1,rho*Math.cos(th)).addScaledVector(f.e2,rho*Math.sin(th)).multiplyScalar(s??1);}
+class CC extends THREE.Curve{constructor(C,c){super();this.C=C;this.c=c;}getPoint(t,tg=new THREE.Vector3()){return tg.copy(circPt(this.C,this.c,t*2*Math.PI,1.008));}}
+let aux=[];
+function tube(curve,segs,color,rad){const g=new THREE.TubeGeometry(curve,segs,rad,6,false);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(color),transparent:true}));m.userData.full=g.index.count;g.setDrawRange(0,0);dyn.add(m);return m;}
+function setProg(m,k){m.geometry.setDrawRange(0,Math.floor(m.userData.full*k/36)*36);}
+function dot(p,color,r){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(color),transparent:true}));m.position.copy(p).multiplyScalar(1.01);dyn.add(m);return m;}
+const legM=new THREE.MeshStandardMaterial({color:0x444441,roughness:0.5});const comp=new THREE.Group();const leg1=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1,8),legM),leg2=new THREE.Mesh(leg1.geometry,legM),hinge=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,8),legM);comp.add(leg1,leg2,hinge);comp.visible=false;root.add(comp);
+function placeLeg(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,0.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());}
+function setCompass(C,T){const h=C.clone().add(T).normalize().multiplyScalar(1.5);placeLeg(leg1,h,C);placeLeg(leg2,h,T);hinge.position.copy(h);comp.visible=true;}
+let tok=0,cur=0,ps;
+const ease=e=>e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;
+function anim(dur,t,fn,lin){if(dur<=0){fn(1);return Promise.resolve();}return new Promise(res=>{const t0=performance.now();function fr(now){if(t!==tok)return res();const e=Math.min(1,(now-t0)/dur);fn(lin?e:ease(e));if(e<1)requestAnimationFrame(fr);else res();}requestAnimationFrame(fr);});}
+async function drawCirc(C,c,color,dur,t){const m=tube(new CC(C,c),128,color,0.012);await anim(dur,t,k=>{setProg(m,k);if(dur>0&&k<1)setCompass(C,circPt(C,c,k*2*Math.PI));},true);comp.visible=false;return m;}
+function chord(a,b,color){return tube(new THREE.LineCurve3(a.clone().multiplyScalar(1.004),b.clone().multiplyScalar(1.004)),24,color,0.008);}
+function tilt(x,dur,t){const x0=root.rotation.x;return anim(dur,t,k=>{root.rotation.x=x0+(x-x0)*k;});}
+let PW=360;
+function psize(){PW=pc.clientWidth||360;pc.width=PW*dpr;pc.height=HP*dpr;pctx.setTransform(dpr,0,0,dpr,0,0);}
+const ph=(v,s,e)=>Math.max(0,Math.min(1,(v-s)/(e-s)));
+function seg(a,b,t){if(t<=0)return;pctx.beginPath();pctx.moveTo(a.x,a.y);pctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);pctx.stroke();}
+function arc(c,r,a0,a1,t){if(t<=0)return;pctx.beginPath();pctx.arc(c.x,c.y,r,a0,a0+(a1-a0)*t,a1<a0);pctx.stroke();}
+function pdot(p,r,col){pctx.fillStyle=col;pctx.beginPath();pctx.arc(p.x,p.y,r,0,2*Math.PI);pctx.fill();}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function drawPaper(){const fg=getComputedStyle(capEl).color,fg2=getComputedStyle(stpEl).color,fam=getComputedStyle(capEl).fontFamily;
+const S=Math.min(88,(PW-30)/3.65),L={x:12+RS*S,y:124},G={x:PW-12-S,y:124};
+pctx.clearRect(0,0,PW,HP);pctx.font='12px '+fam;pctx.lineCap='round';
+pctx.save();pctx.globalAlpha=ps.leftA;
+const T=ANG.map(a=>({x:L.x+RS*S*Math.cos(a),y:L.y-RS*S*Math.sin(a)}));
+pctx.strokeStyle=PUR;pctx.lineWidth=1.5;seg(T[0],T[1],ph(ps.tri,0,0.25));
+const a13=Math.atan2(T[2].y-T[0].y,T[2].x-T[0].x),a23=Math.atan2(T[2].y-T[1].y,T[2].x-T[1].x);
+pctx.strokeStyle=fg2;pctx.lineWidth=1;arc(T[0],dist(T[0],T[2]),a13-0.25,a13+0.25,ph(ps.tri,0.25,0.5));arc(T[1],dist(T[1],T[2]),a23+0.25,a23-0.25,ph(ps.tri,0.45,0.7));
+pctx.strokeStyle=PUR;pctx.lineWidth=1.5;seg(T[0],T[2],ph(ps.tri,0.7,1));seg(T[1],T[2],ph(ps.tri,0.7,1));if(ps.tri>=1)T.forEach(p=>pdot(p,2.5,PUR));
+pctx.strokeStyle=fg2;pctx.lineWidth=0.8;[[0,1],[1,2]].forEach(([i,j])=>{const m={x:(T[i].x+T[j].x)/2,y:(T[i].y+T[j].y)/2},d={x:L.x-m.x,y:L.y-m.y},l=Math.hypot(d.x,d.y);seg({x:m.x-d.x/l*14,y:m.y-d.y/l*14},{x:L.x+d.x/l*14,y:L.y+d.y/l*14},ps.bis);});
+if(ps.bis>=1)pdot(L,2.4,fg);
+pctx.strokeStyle=fg;pctx.lineWidth=1.2;arc(L,RS*S,0,2*Math.PI,ps.circR);
+if(ps.circR>=1){seg(L,{x:L.x+RS*S,y:L.y},1);pctx.fillStyle=fg;pctx.fillText('r',L.x+RS*S/2-3,L.y-6);}
+pctx.restore();
+const Np={x:G.x,y:G.y-S},Sp={x:G.x,y:G.y+S},Q1={x:G.x-RS*S,y:G.y-UA*S},Q2={x:G.x+RS*S,y:G.y-UA*S};
+pctx.strokeStyle=PUR;pctx.lineWidth=1.5;seg(Q1,Q2,ph(ps.iso,0,0.2));
+const aq=Math.atan2(Np.y-Q1.y,Np.x-Q1.x),bq=Math.atan2(Np.y-Q2.y,Np.x-Q2.x);
+pctx.strokeStyle=fg2;pctx.lineWidth=1;arc(Q1,AA*S,aq+0.22,aq-0.22,ph(ps.iso,0.2,0.4));arc(Q2,AA*S,bq-0.22,bq+0.22,ph(ps.iso,0.4,0.6));
+pctx.strokeStyle=PUR;pctx.lineWidth=1.5;seg(Q1,Np,ph(ps.iso,0.6,1));seg(Q2,Np,ph(ps.iso,0.6,1));
+if(ps.iso>=1){pdot(Np,2.5,fg);pctx.fillStyle=fg;pctx.fillText('N′',Np.x+7,Np.y+2);}
+{const m={x:(Np.x+Q2.x)/2,y:(Np.y+Q2.y)/2},d={x:G.x-m.x,y:G.y-m.y},l=Math.hypot(d.x,d.y);pctx.strokeStyle=fg2;pctx.lineWidth=0.8;seg({x:m.x-d.x/l*12,y:m.y-d.y/l*12},{x:G.x+d.x/l*12,y:G.y+d.y/l*12},ph(ps.gc,0,0.3));}
+pctx.strokeStyle=fg;pctx.lineWidth=1.2;arc(G,S,-Math.PI/2,1.5*Math.PI,ph(ps.gc,0.3,1));if(ps.gc>=1)pdot(G,2.2,fg);
+pctx.lineWidth=1;seg(Np,Sp,ps.diam);if(ps.diam>=1){pdot(Sp,2.5,fg);pctx.fillStyle=fg;pctx.fillText('S′',Sp.x+7,Sp.y+2);}
+const P14={x:Math.max(16,G.x-330),y:Sp.y-62},pt=k=>({x:Sp.x+(P14.x-Sp.x)*k/14,y:Sp.y+(P14.y-Sp.y)*k/14});
+pctx.strokeStyle=fg2;pctx.lineWidth=0.8;seg(Sp,P14,ps.ray);const nn=Math.floor(ps.n+1e-6);for(let k=1;k<=nn;k++)pdot(pt(k),1.8,fg);
+seg(pt(14),Np,ps.link);
+for(let k=1;k<14;k++){const hi=HI.includes(k);pctx.strokeStyle=hi?COR:fg2;pctx.globalAlpha=hi?1:0.45;pctx.lineWidth=hi?1.1:0.7;seg(pt(k),{x:G.x,y:Sp.y-k*2*S/14},ps.par);}pctx.globalAlpha=1;
+if(ps.par>=1)HI.forEach(k=>pdot({x:G.x,y:Sp.y-k*2*S/14},2.6,COR));
+const X=MARKU.map(u=>({x:G.x+S*Math.sqrt(1-u*u),y:G.y-u*S}));pctx.strokeStyle=COR;pctx.lineWidth=1.3;
+MARKU.forEach((u,i)=>seg({x:G.x,y:G.y-u*S},X[i],ps.perp));if(ps.perp>=1)X.forEach(p=>pdot(p,2.6,COR));
+pctx.strokeStyle=PUR;pctx.lineWidth=1.8;MARKU.forEach((u,i)=>seg(u>=0?Np:Sp,X[i],ph(ps.chord,i/7,(i+1)/7)));}
+function lerpP(to,dur,t,lin){const from={};for(const k in to)from[k]=ps[k];return anim(dur,t,k=>{for(const q in to)ps[q]=from[q]+(to[q]-from[q])*k;drawPaper();},lin);}
+let eqM=null;
+function reset(){dyn.clear();aux=[];eqM=null;comp.visible=false;root.rotation.set(0,0,0);ps={tri:0,bis:0,circR:0,leftA:1,iso:0,gc:0,diam:0,ray:0,n:0,link:0,par:0,perp:0,chord:0};drawPaper();}
+const STEPS=[null,
+async(t,f)=>{const d=dot(N,'#2C2C2A',0.05);await anim(f?0:600,t,k=>d.scale.setScalar(Math.max(0.01,k)));},
+async(t,f)=>{aux.push(await drawCirc(N,AA,PUR,f?0:1600,t));},
+async(t,f)=>{const P=ANG.map(a=>circPt(N,AA,a));P.forEach(p=>aux.push(dot(p,PUR,0.04)));for(const [i,j] of [[0,1],[0,2],[1,2]]){const m=chord(P[i],P[j],PUR);aux.push(m);await anim(f?0:500,t,k=>setProg(m,k));if(t!==tok)return;}},
+async(t,f)=>{await lerpP({tri:1},f?0:2000,t,true);if(t!==tok)return;await lerpP({bis:1},f?0:800,t);if(t!==tok)return;await lerpP({circR:1},f?0:900,t);},
+async(t,f)=>{await lerpP({iso:1},f?0:2000,t,true);if(t!==tok)return;await lerpP({gc:1},f?0:1300,t);if(t!==tok)return;await lerpP({diam:1},f?0:500,t);},
+async(t,f)=>{await lerpP({leftA:0.15},f?0:500,t);if(t!==tok)return;await lerpP({ray:1},f?0:600,t);if(t!==tok)return;await lerpP({n:14},f?0:1800,t,true);if(t!==tok)return;await lerpP({link:1},f?0:500,t);if(t!==tok)return;await lerpP({par:1},f?0:1000,t);if(t!==tok)return;await lerpP({perp:1},f?0:900,t);},
+(t,f)=>lerpP({chord:1},f?0:2400,t,true),
+async(t,f)=>{eqM=await drawCirc(N,Math.SQRT2,GR3,f?0:1200,t);if(t!==tok)return;
+const E=[0,1.9].map(a=>circPt(N,Math.SQRT2,a));E.forEach(e=>aux.push(dot(e,GR3,0.04)));
+for(const e of E){aux.push(await drawCirc(e,Math.SQRT2,GR3,f?0:1200,t));if(t!==tok)return;}
+await tilt(-0.95,f?0:900,t);if(t!==tok)return;const s=dot(SV,'#2C2C2A',0.05);await anim(f?0:500,t,k=>s.scale.setScalar(Math.max(0.01,k)));},
+async(t,f)=>{await tilt(0,f?0:700,t);if(t!==tok)return;for(const u of [4/7,2/7]){await drawCirc(N,Math.sqrt(2*(1-u)),COR,f?0:900,t);if(t!==tok)return;}
+eqM.material.color.set(COR);await tilt(-0.95,f?0:800,t);if(t!==tok)return;
+for(const u of [-1/7,-2/7,-3/7,-5/7]){await drawCirc(SV,Math.sqrt(2*(1+u)),COR,f?0:900,t);if(t!==tok)return;}},
+async(t,f)=>{const y0=root.rotation.y;await anim(f?0:1400,t,k=>{aux.forEach(m=>{m.material.opacity=1-k;});root.rotation.x=-0.95+0.6*k;if(!f)root.rotation.y=y0+0.9*k;});aux.forEach(m=>m.visible=false);}];
+function show(){capEl.textContent=CAPS[cur];stpEl.textContent='步驟 '+cur+' / '+LAST;}
+async function rebuild(k,t){reset();for(let i=1;i<=k;i++)await STEPS[i](t,true);}
+async function go(k){const t=++tok;if(k<0||k>LAST)return;if(k===cur+1){await rebuild(cur,t);cur=k;show();await STEPS[k](t,false);}else{cur=k;show();await rebuild(k,t);}}
+async function play(){const t=++tok;if(cur>=LAST)cur=0;await rebuild(cur,t);show();while(cur<LAST&&t===tok){await new Promise(r=>setTimeout(r,cur===0?900:600));if(t!==tok)return;cur++;show();await STEPS[cur](t,false);}}
+sec.querySelector('.prev').onclick=()=>go(cur-1);
+sec.querySelector('.next').onclick=()=>go(cur+1);
+sec.querySelector('.play').onclick=play;
+let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,ry:root.rotation.y};wrap.style.cursor='grabbing';});
+window.addEventListener('pointermove',e=>{if(drag)root.rotation.y=drag.ry+(e.clientX-drag.x)*0.01;});
+window.addEventListener('pointerup',()=>{if(drag){drag=null;wrap.style.cursor='grab';}});
+window.addEventListener('resize',()=>{const w=wrap.clientWidth||360;renderer.setSize(w,H3);camera.aspect=w/H3;camera.updateProjectionMatrix();psize();drawPaper();});
+let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting;}).observe(wrap);
+function loop(){if(visible)renderer.render(scene,camera);requestAnimationFrame(loop);}
+psize();reset();show();loop();
+</script>
+</body>
+</html>
