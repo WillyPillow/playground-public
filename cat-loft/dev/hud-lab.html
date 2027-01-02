@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HUD lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../src/ui/styles.css">
+<style>
+  /* Stand-in for the scene: the canvas would be here. Dev only. */
+  .lab-scene { position: absolute; inset: 0; background: linear-gradient(#c9dccf 0 46%, #d9ae74 46% 100%); overflow: hidden; }
+  .lab-scene .win { position: absolute; left: 8%; top: 8%; width: 30%; height: 30%; background: #bfe3f2; border: 8px solid #fff6e6; border-radius: 10px; }
+  .lab-scene .sofa { position: absolute; right: 6%; top: 28%; width: 38%; height: 22%; background: #2f6f73; border-radius: 18px; }
+  .lab-scene .rug { position: absolute; left: 14%; top: 56%; width: 72%; height: 30%; background: #ef8a6b; border-radius: 24px; box-shadow: inset 0 0 0 10px #fff1dc55; }
+  .lab-scene .cat { position: absolute; width: clamp(60px, 14vw, 130px); aspect-ratio: 1.7; border-radius: 45% 45% 40% 40%; }
+  .lab-scene .cat::before { content: ""; position: absolute; left: -16%; top: -40%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: inherit; }
+  [data-mode="evening"] .lab-scene { background: linear-gradient(#5d7481 0 46%, #8f6b4c 46% 100%); }
+  [data-mode="evening"] .lab-scene .win { background: #27324f; border-color: #cdbfae; }
+  [data-mode="evening"] .lab-scene .sofa { background: #24555d; }
+  [data-mode="evening"] .lab-scene .rug { background: #b5675a; }
+</style>
+</head>
+<body>
+<div id="app"><div class="lab-scene" id="scene"><div class="win"></div><div class="sofa"></div><div class="rug"></div></div></div>
+<script type="module" src="./hud-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "cat-loft",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cozy 3D browser game where you play with cats. Plain ES modules + three.js, no assets.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/**/*.test.js\"",
+    "shot": "node tools/shot.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

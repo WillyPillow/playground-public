@@ -1,0 +1,19 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden}#a{position:absolute;inset:0;background:#fde;touch-action:none}</style>
+<div id=a></div>
+<script>
+const AC = window.AudioContext||window.webkitAudioContext;
+const ac = new AC();
+window.log=[{t:'load', state:ac.state, act:navigator.userActivation.isActive, has:navigator.userActivation.hasBeenActive}];
+const el=document.getElementById('a');
+for(const t of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup']){
+  (t.startsWith('key')?window:el).addEventListener(t,e=>{
+    const entry={t, pt:e.pointerType||'', act:navigator.userActivation.isActive, has:navigator.userActivation.hasBeenActive, stateBefore:ac.state};
+    let vib; try{vib=navigator.vibrate?navigator.vibrate(1):'n/a'}catch(err){vib='throw'}
+    entry.vib=vib;
+    if(!window.noResume){ ac.resume(); }
+    window.log.push(entry);
+    setTimeout(()=>{entry.stateAfter=ac.state},60);
+  });
+}
+</script>
