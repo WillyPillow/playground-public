@@ -479,18 +479,16 @@ Laser: dot = raycast(pointer lifted 56 px on touch) against static geometry, no 
 
 ## 7. Reference files (scratch, safe to copy from)
 
-Directory: /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux
+Directory: [`prototypes/ux/`](prototypes/ux/)
 
 | File | What it is |
 |---|---|
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/gesture-arbiter.mjs | 144-line pure-logic arbiter implementing R1-R7 and releaseVelocity(); emits tool:down, tool:tap, tool:dragstart, tool:drag, tool:release (with vx, vy), tool:longpress, tool:cancel, tool:hover, world:tap, doubletap, cam:orbit, cam:zoom, cam:release |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/gesture-arbiter.test.mjs | 46 unit tests for it (run with node) |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/arbiter-browser.mjs | Drives the arbiter with real Chromium multi-touch pointer events; the embedded page is the wiring recipe |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/camfit.mjs | project(), fitDistance() by bisection, the three zoom stops and on-screen cat sizes per viewport |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/throwsim.mjs | Flick estimator comparison on synthetic flicks (clean, sloppy, parked, braked) |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/throwmap.mjs | Throw mapping, tap-lob ballistics and petting cadence tables |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/friendsim.mjs | Friendship pacing simulation (thresholds as first argument) |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/hud-mock.html | HUD mock with the CSS for phone, landscape-compact, desktop and the title state; hud-shot.mjs measures it and writes the PNGs beside it |
-| /tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-ux/activation2.mjs, facts.mjs, iframe-facts.mjs | The platform measurements in section 0 |
-
-Nothing under /home/user/playground was touched.
+| [`gesture-arbiter.mjs`](prototypes/ux/gesture-arbiter.mjs) | 144-line pure-logic arbiter implementing R1-R7 and releaseVelocity(); emits tool:down, tool:tap, tool:dragstart, tool:drag, tool:release (with vx, vy), tool:longpress, tool:cancel, tool:hover, world:tap, doubletap, cam:orbit, cam:zoom, cam:release |
+| [`gesture-arbiter.test.mjs`](prototypes/ux/gesture-arbiter.test.mjs) | 46 unit tests for it (run with node) |
+| [`arbiter-browser.mjs`](prototypes/ux/arbiter-browser.mjs) | Drives the arbiter with real Chromium multi-touch pointer events; the embedded page is the wiring recipe |
+| [`camfit.mjs`](prototypes/ux/camfit.mjs) | project(), fitDistance() by bisection, the three zoom stops and on-screen cat sizes per viewport |
+| [`throwsim.mjs`](prototypes/ux/throwsim.mjs) | Flick estimator comparison on synthetic flicks (clean, sloppy, parked, braked) |
+| [`throwmap.mjs`](prototypes/ux/throwmap.mjs) | Throw mapping, tap-lob ballistics and petting cadence tables |
+| [`friendsim.mjs`](prototypes/ux/friendsim.mjs) | Friendship pacing simulation (thresholds as first argument) |
+| [`hud-mock.html`](prototypes/ux/hud-mock.html) | HUD mock with the CSS for phone, landscape-compact, desktop and the title state; hud-shot.mjs measures it and writes the PNGs beside it |
+| [`activation2.mjs`](prototypes/ux/activation2.mjs), [`facts.mjs`](prototypes/ux/facts.mjs), [`iframe-facts.mjs`](prototypes/ux/iframe-facts.mjs) | The platform measurements in section 0 |

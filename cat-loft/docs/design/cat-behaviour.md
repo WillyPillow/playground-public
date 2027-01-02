@@ -196,7 +196,7 @@ Hidden per cat: favourite petting zone (+0.3 like), disliked zone (−0.5), favo
 
 **Conventions.** Traits and needs run 0..1. `S` = 1 − energy, `H` hunger, `P` play need, `G` groom need, `T` thirst, `C` cat-social need, `A` affection need toward the player, `L` friendship level 0-5. `sm(x,a,b)` = smoothstep. `itch(id,t)` = min(1, seconds since this cat last did `id` ÷ t). lazy = 1 − energetic; shy = 1 − bold; curious = (bold + playful) ÷ 2. Presence point = hand cursor if it moved < 4 s ago, else the camera position.
 
-**(sim)** = checked in a headless simulation (idle room: 8 seeds × 40-120 simulated minutes; toy sessions: 12 seeds). The scripts are throwaway and live in `/tmp/claude-0/-home-user-playground/e517b6ae-5cf2-50b6-9576-d88c61ffbde2/scratchpad/review-cats/` (`sim.mjs`, `summarize.mjs`, `laser.mjs`, `petting.mjs`). Everything needed from them is repeated here. Values without the mark are design proposals.
+**(sim)** = checked in a headless simulation (idle room: 8 seeds × 40-120 simulated minutes; toy sessions: 12 seeds). The scripts are throwaway and live in [`prototypes/cats/`](prototypes/cats/) (`sim.mjs`, `summarize.mjs`, `laser.mjs`, `petting.mjs`). Everything needed from them is repeated here. Values without the mark are design proposals.
 
 ## A. Body language: mood → pose targets
 
